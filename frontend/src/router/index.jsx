@@ -1,0 +1,39 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from '../store/AuthContext.jsx';
+import CustomerLayout from '../layouts/CustomerLayout';
+import ProtectedRoute from '../components/ProtectedRoute.jsx';
+
+// Pages
+import HomePage from '../pages/HomePage';
+import HealthPage from '../pages/HealthPage';
+import LoginPage from '../pages/LoginPage.jsx';
+import RegisterPage from '../pages/RegisterPage.jsx';
+
+export default function AppRouter() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <CustomerLayout>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/health" element={<HealthPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+
+            {/* Protected — any authenticated user */}
+            {/* Example: orders page will go here */}
+            {/* <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} /> */}
+
+            {/* Protected — ADMIN only */}
+            {/* <Route path="/admin" element={<ProtectedRoute requiredRole="ADMIN"><AdminPage /></ProtectedRoute>} /> */}
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </CustomerLayout>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
