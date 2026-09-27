@@ -11,9 +11,15 @@ export default function HomePage() {
         <p className="hero-subtitle">
           Nền tảng đặt cà phê hiện đại. Kiến trúc chuẩn mực kết nối React SPA, Python REST API và MySQL Database.
         </p>
-        <Link to="/health" className="btn-primary">
-          Kiểm tra kết nối Backend (/api/health)
-        </Link>
+        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link to="/menu" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Coffee size={20} /> Khám Phá Thực Đơn
+          </Link>
+          <Link to="/health" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            API Health
+          </Link>
+        </div>
+
       </section>
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>

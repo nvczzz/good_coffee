@@ -30,11 +30,15 @@ export default function Navbar() {
           <Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>
             Trang chủ
           </Link>
+          <Link to="/menu" className={`nav-link ${isActive('/menu') ? 'active' : ''}`}>
+            Thực đơn
+          </Link>
           <Link to="/health" className={`nav-link ${isActive('/health') ? 'active' : ''}`}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
               <Activity size={16} /> API Health
             </span>
           </Link>
+
 
           {/* Auth nav: only shown when auth state is resolved */}
           {!isLoading && (
