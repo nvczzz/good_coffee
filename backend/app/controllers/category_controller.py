@@ -2,7 +2,6 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
-from django.shortcuts import get_object_or_404
 
 from app.models import Category, CategoryStatus
 from app.schemas import CategorySerializer, CategoryCreateUpdateSerializer
@@ -19,14 +18,12 @@ def list_categories(request):
     """
     status_filter = request.query_params.get('status', None)
     
-    # If not admin or explicit filter isn't requested, default to ACTIVE for public view
     if status_filter:
         if status_filter.upper() == 'ALL':
             queryset = Category.objects.all().order_by('name')
         else:
             queryset = Category.objects.filter(status=status_filter.upper()).order_by('name')
     else:
-        # Default behavior: show active categories
         queryset = Category.objects.filter(status=CategoryStatus.ACTIVE).order_by('name')
         
     serializer = CategorySerializer(queryset, many=True)
@@ -63,12 +60,12 @@ def create_category(request):
     }, status=status.HTTP_201_CREATED)
 
 
-@api_view(['PATCH', 'PUT'])
+@api_view(['PATCH', 'PUT', 'DELETE'])
 @permission_classes([IsAdminUser])
-def update_category(request, category_id):
+def admin_category_detail(request, category_id):
     """
-    Update category details (Admin only).
-    PATCH/PUT /api/admin/categories/{category_id}
+    Update or delete/deactivate category (Admin only).
+    PATCH/PUT/DELETE /api/admin/categories/{category_id}
     """
     try:
         category = Category.objects.get(id=category_id)
@@ -81,6 +78,27 @@ def update_category(request, category_id):
             }
         }, status=status.HTTP_404_NOT_FOUND)
 
+    if request.method == 'DELETE':
+        if category.products.exists():
+            category.status = CategoryStatus.INACTIVE
+            category.save()
+            return Response({
+                "success": True,
+                "data": {
+                    "message": "Danh mục đã được chuyển sang trạng thái INACTIVE do đang chứa sản phẩm.",
+                    "category": CategorySerializer(category).data
+                }
+            }, status=status.HTTP_200_OK)
+        
+        category.delete()
+        return Response({
+            "success": True,
+            "data": {
+                "message": "Đã xóa danh mục thành công."
+            }
+        }, status=status.HTTP_200_OK)
+
+    # PATCH or PUT update
     serializer = CategoryCreateUpdateSerializer(category, data=request.data, partial=True)
     if not serializer.is_valid():
         error_messages = []
@@ -98,43 +116,4 @@ def update_category(request, category_id):
     return Response({
         "success": True,
         "data": CategorySerializer(category).data
-    }, status=status.HTTP_200_OK)
-
-
-@api_view(['DELETE'])
-@permission_classes([IsAdminUser])
-def delete_category(request, category_id):
-    """
-    Delete or deactivate category (Admin only).
-    DELETE /api/admin/categories/{category_id}
-    """
-    try:
-        category = Category.objects.get(id=category_id)
-    except Category.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy danh mục."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
-
-    # Check if category has associated products
-    if category.products.exists():
-        category.status = CategoryStatus.INACTIVE
-        category.save()
-        return Response({
-            "success": True,
-            "data": {
-                "message": "Danh mục đã được chuyên sang trạng thái INACTIVE do đang chứa sản phẩm.",
-                "category": CategorySerializer(category).data
-            }
-        }, status=status.HTTP_200_OK)
-    
-    category.delete()
-    return Response({
-        "success": True,
-        "data": {
-            "message": "Đã xóa danh mục thành công."
-        }
     }, status=status.HTTP_200_OK)

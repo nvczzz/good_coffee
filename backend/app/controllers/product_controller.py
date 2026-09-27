@@ -41,7 +41,6 @@ def list_products(request):
         if status_filter.upper() != 'ALL':
             queryset = queryset.filter(status=status_filter.upper())
     else:
-        # Default behavior for public view: ACTIVE products only
         queryset = queryset.filter(status=ProductStatus.ACTIVE)
 
     # Filter by category_id
@@ -51,12 +50,17 @@ def list_products(request):
         except (ValueError, TypeError):
             pass
 
-    # Filter by search term
+    # Filter by search term (supporting multi-case matching for Vietnamese accents on all databases)
     if search_query:
         search_term = search_query.strip()
         if search_term:
             queryset = queryset.filter(
-                Q(name__icontains=search_term) | Q(description__icontains=search_term)
+                Q(name__icontains=search_term) |
+                Q(name__icontains=search_term.title()) |
+                Q(name__icontains=search_term.lower()) |
+                Q(name__icontains=search_term.upper()) |
+                Q(description__icontains=search_term) |
+                Q(description__icontains=search_term.title())
             )
 
     paginator = Paginator(queryset, limit)
@@ -127,7 +131,6 @@ def create_product(request):
         }, status=status.HTTP_400_BAD_REQUEST)
 
     product = serializer.save()
-    # Reload with select_related for serializer output
     product = Product.objects.select_related('category').get(id=product.id)
     return Response({
         "success": True,
@@ -135,12 +138,12 @@ def create_product(request):
     }, status=status.HTTP_201_CREATED)
 
 
-@api_view(['PATCH', 'PUT'])
+@api_view(['PATCH', 'PUT', 'DELETE'])
 @permission_classes([IsAdminUser])
-def update_product(request, product_id):
+def admin_product_detail(request, product_id):
     """
-    Update product details (Admin only).
-    PATCH/PUT /api/admin/products/{product_id}
+    Update or deactivate/delete product details (Admin only).
+    PATCH/PUT/DELETE /api/admin/products/{product_id}
     """
     try:
         product = Product.objects.get(id=product_id)
@@ -153,6 +156,18 @@ def update_product(request, product_id):
             }
         }, status=status.HTTP_404_NOT_FOUND)
 
+    if request.method == 'DELETE':
+        product.status = ProductStatus.INACTIVE
+        product.save()
+        return Response({
+            "success": True,
+            "data": {
+                "message": "Sản phẩm đã được chuyển sang trạng thái INACTIVE.",
+                "product": ProductSerializer(product).data
+            }
+        }, status=status.HTTP_200_OK)
+
+    # PATCH or PUT update
     serializer = ProductCreateUpdateSerializer(product, data=request.data, partial=True)
     if not serializer.is_valid():
         error_messages = []
@@ -171,35 +186,4 @@ def update_product(request, product_id):
     return Response({
         "success": True,
         "data": ProductSerializer(product).data
-    }, status=status.HTTP_200_OK)
-
-
-@api_view(['DELETE'])
-@permission_classes([IsAdminUser])
-def delete_product(request, product_id):
-    """
-    Deactivate or delete product (Admin only).
-    DELETE /api/admin/products/{product_id}
-    """
-    try:
-        product = Product.objects.get(id=product_id)
-    except Product.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy sản phẩm."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
-
-    # Deactivate product (soft delete pattern for menu items to preserve order history)
-    product.status = ProductStatus.INACTIVE
-    product.save()
-
-    return Response({
-        "success": True,
-        "data": {
-            "message": "Sản phẩm đã được chuyển sang trạng thái INACTIVE.",
-            "product": ProductSerializer(product).data
-        }
     }, status=status.HTTP_200_OK)

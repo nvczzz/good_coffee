@@ -1,6 +1,7 @@
+import unicodedata
 from django.db import models
 from django.utils.text import slugify
-from .category import Category
+from .category import Category, vietnamese_slugify
 
 
 class ProductStatus(models.TextChoices):
@@ -12,14 +13,13 @@ class Product(models.Model):
     id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(
         Category,
-        on_delete=models.PROTECT,  # prevent delete if products exist
+        on_delete=models.PROTECT,
         related_name='products',
         db_column='category_id',
     )
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     description = models.TextField(blank=True, default='')
-    # Database rule: use DECIMAL for money, not FLOAT/DOUBLE
     price = models.DecimalField(max_digits=12, decimal_places=2)
     image_url = models.URLField(max_length=500, blank=True, default='')
     status = models.CharField(
@@ -47,12 +47,17 @@ class Product(models.Model):
         return f"{self.name} — {self.price} [{self.status}]"
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = self._generate_unique_slug()
+        if self.pk:
+            orig = Product.objects.filter(pk=self.pk).values('name', 'slug').first()
+            if not orig or orig['name'] != self.name or not self.slug:
+                self.slug = self._generate_unique_slug()
+        else:
+            if not self.slug:
+                self.slug = self._generate_unique_slug()
         super().save(*args, **kwargs)
 
     def _generate_unique_slug(self):
-        base_slug = slugify(self.name, allow_unicode=True)
+        base_slug = vietnamese_slugify(self.name)
         if not base_slug:
             base_slug = f"product-{self.pk or 'new'}"
         slug = base_slug
