@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Coffee, Activity, LogIn, LogOut, UserPlus, User } from 'lucide-react';
+import { Coffee, Activity, LogIn, LogOut, UserPlus, User, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
+import { useCart } from '../hooks/useCart.js';
 
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, user, logout } = useAuth();
+  const { cartCount } = useCart();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isActive = (path) => location.pathname === path;
@@ -33,11 +35,17 @@ export default function Navbar() {
           <Link to="/menu" className={`nav-link ${isActive('/menu') ? 'active' : ''}`}>
             Thực đơn
           </Link>
+          <Link to="/cart" className={`nav-link nav-cart-link ${isActive('/cart') ? 'active' : ''}`}>
+            <ShoppingBag size={18} />
+            <span>Giỏ hàng</span>
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          </Link>
           <Link to="/health" className={`nav-link ${isActive('/health') ? 'active' : ''}`}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
               <Activity size={16} /> API Health
             </span>
           </Link>
+
 
 
           {/* Auth nav: only shown when auth state is resolved */}

@@ -6,8 +6,11 @@ import ProductPrice from '../components/product/ProductPrice';
 import Loading from '../components/common/Loading';
 import ErrorState from '../components/common/ErrorState';
 
+import { useCart } from '../hooks/useCart.js';
+
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const { addToCart } = useCart();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [imageError, setImageError] = useState(false);
@@ -48,10 +51,14 @@ export default function ProductDetailPage() {
     setQuantity((prev) => Math.min(99, prev + 1));
   };
 
-  const handleAddToCartPreview = () => {
-    setAddedNotice(true);
-    setTimeout(() => setAddedNotice(false), 3000);
+  const handleAddToCart = () => {
+    if (product && !isInactive) {
+      addToCart(product, quantity);
+      setAddedNotice(true);
+      setTimeout(() => setAddedNotice(false), 3000);
+    }
   };
+
 
   if (loading) {
     return <Loading message="Đang tải chi tiết sản phẩm..." />;
@@ -150,7 +157,7 @@ export default function ProductDetailPage() {
           {/* Action buttons */}
           <div className="product-detail__actions">
             <button
-              onClick={handleAddToCartPreview}
+              onClick={handleAddToCart}
               disabled={isInactive}
               className="btn-primary add-to-cart-btn"
             >
@@ -162,9 +169,10 @@ export default function ProductDetailPage() {
           {addedNotice && (
             <div className="added-notice">
               <CheckCircle size={18} />
-              Đã chọn {quantity} x "{product.name}". (Tính năng Giỏ hàng sẽ được triển khai ở bước tiếp theo)
+              Đã thêm {quantity} x "{product.name}" vào giỏ hàng thành công!
             </div>
           )}
+
         </div>
       </div>
     </div>

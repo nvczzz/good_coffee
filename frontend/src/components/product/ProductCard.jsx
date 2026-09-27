@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Coffee, ArrowRight } from 'lucide-react';
+import { Coffee, ArrowRight, Plus } from 'lucide-react';
 import ProductPrice from './ProductPrice';
+import { useCart } from '../../hooks/useCart.js';
 
 export default function ProductCard({ product }) {
   const [imageError, setImageError] = useState(false);
+  const { addToCart } = useCart();
 
   if (!product) return null;
 
   const categoryName = product.category?.name || 'Cà Phê';
   const isInactive = product.status === 'INACTIVE';
+
+  const handleQuickAdd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isInactive) {
+      addToCart(product, 1);
+    }
+  };
 
   return (
     <div className={`product-card ${isInactive ? 'is-inactive' : ''}`}>
@@ -40,13 +50,23 @@ export default function ProductCard({ product }) {
         <div className="product-card__footer">
           <ProductPrice price={product.price} />
           
-          <Link
-            to={`/product/${product.id}`}
-            className="btn-primary product-card__btn"
-            title="Xem chi tiết sản phẩm"
-          >
-            Chi tiết <ArrowRight size={16} />
-          </Link>
+          <div className="product-card__btn-group">
+            <button
+              onClick={handleQuickAdd}
+              disabled={isInactive}
+              className="btn-secondary product-card__quick-add-btn"
+              title="Thêm nhanh vào giỏ hàng"
+            >
+              <Plus size={16} />
+            </button>
+            <Link
+              to={`/product/${product.id}`}
+              className="btn-primary product-card__btn"
+              title="Xem chi tiết sản phẩm"
+            >
+              Chi tiết <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

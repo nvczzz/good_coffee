@@ -5,6 +5,7 @@ from app.controllers.auth_controller import register, login, current_user, logou
 from app.controllers.test_auth_controller import customer_only_test, admin_only_test, order_owner_test
 from app.controllers.category_controller import list_categories, create_category, admin_category_detail
 from app.controllers.product_controller import list_products, get_product, create_product, admin_product_detail
+from app.controllers.cart_controller import get_cart, add_cart_item, cart_item_detail
 
 urlpatterns = [
     # Health check endpoints
@@ -38,6 +39,15 @@ urlpatterns = [
     path('admin/products', create_product, name='api_admin_products_create'),
     path('admin/products/<int:product_id>/', admin_product_detail, name='api_admin_products_detail_slash'),
     path('admin/products/<int:product_id>', admin_product_detail, name='api_admin_products_detail'),
+
+    # Cart endpoints
+    path('cart/', get_cart, name='api_cart_get_slash'),
+    path('cart', get_cart, name='api_cart_get'),
+    path('cart/items/', add_cart_item, name='api_cart_items_add_slash'),
+    path('cart/items', add_cart_item, name='api_cart_items_add'),
+    path('cart/items/<int:item_id>/', cart_item_detail, name='api_cart_items_detail_slash'),
+    path('cart/items/<int:item_id>', cart_item_detail, name='api_cart_items_detail'),
+
 
 
     # Authorization Test endpoints
