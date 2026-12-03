@@ -35,3 +35,8 @@ env/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local docs & AI agent configs
+docs/
+.claude/
+.agents/

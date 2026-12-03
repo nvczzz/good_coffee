@@ -2,8 +2,9 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+from django.db import DatabaseError
 
-from app.models import Cart, CartItem, Product
+from app.models import Cart, CartItem, Product, ProductStatus
 from app.schemas import (
     CartSerializer,
     CartItemSerializer,
@@ -57,7 +58,26 @@ def add_cart_item(request):
     add_quantity = serializer.validated_data['quantity']
 
     cart = _get_or_create_user_cart(request.user)
-    product = Product.objects.get(id=product_id)
+
+    try:
+        product = Product.objects.get(id=product_id)
+    except Product.DoesNotExist:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Sản phẩm không tồn tại."
+            }
+        }, status=status.HTTP_404_NOT_FOUND)
+
+    if product.status != ProductStatus.ACTIVE:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "PRODUCT_INACTIVE",
+                "message": f"Sản phẩm '{product.name}' hiện đang tạm ngưng phục vụ."
+            }
+        }, status=status.HTTP_400_BAD_REQUEST)
 
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
@@ -101,8 +121,17 @@ def cart_item_detail(request, item_id):
         }, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'DELETE':
-        cart_item.delete()
-        cart.refresh_from_db()
+        try:
+            cart_item.delete()
+            cart.refresh_from_db()
+        except DatabaseError:
+            return Response({
+                "success": False,
+                "error": {
+                    "code": "DATABASE_ERROR",
+                    "message": "Không thể xóa sản phẩm. Vui lòng thử lại."
+                }
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response({
             "success": True,
             "data": {
@@ -127,13 +156,33 @@ def cart_item_detail(request, item_id):
 
     new_quantity = serializer.validated_data['quantity']
 
-    if new_quantity == 0:
-        cart_item.delete()
-    else:
-        cart_item.quantity = new_quantity
-        cart_item.save()
+    # Guard: cap maximum quantity to prevent absurd values
+    MAX_QUANTITY = 99
+    if new_quantity > MAX_QUANTITY:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "QUANTITY_EXCEEDED",
+                "message": f"Số lượng tối đa cho mỗi sản phẩm là {MAX_QUANTITY}."
+            }
+        }, status=status.HTTP_400_BAD_REQUEST)
 
-    cart.refresh_from_db()
+    try:
+        if new_quantity == 0:
+            cart_item.delete()
+        else:
+            cart_item.quantity = new_quantity
+            cart_item.save()
+        cart.refresh_from_db()
+    except DatabaseError:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "DATABASE_ERROR",
+                "message": "Không thể cập nhật giỏ hàng. Vui lòng thử lại."
+            }
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
     return Response({
         "success": True,
         "data": {

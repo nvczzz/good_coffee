@@ -1,15 +1,74 @@
+from decimal import Decimal
 import logging
 
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 from django.db import transaction
 
 from app.models import Order, OrderItem, OrderStatus, Product, ProductStatus, Cart, Payment, PaymentStatus
+from app.controllers.payment_controller import expire_overdue_bank_transfer_orders
 from app.schemas import OrderSerializer, OrderCreateSerializer
 from app.auth.permissions import IsAuthenticatedUser
 
 logger = logging.getLogger(__name__)
+
+PROMO_CATALOG = [
+    {
+        'code': 'WELCOME10',
+        'title': 'Giảm 10.000đ cho đơn từ 30.000đ',
+        'description': 'Ưu đãi làm quen dành cho mọi thức uống tại GOOD COFFEE.',
+        'type': 'fixed',
+        'value': 10000,
+        'min_subtotal': 30000,
+        'max_discount': 10000,
+    },
+    {
+        'code': 'GOODCOFFEE10',
+        'title': 'Giảm 10% tối đa 30.000đ',
+        'description': 'Áp dụng cho đơn hàng từ 50.000đ trở lên.',
+        'type': 'percent',
+        'value': 10,
+        'min_subtotal': 50000,
+        'max_discount': 30000,
+    },
+    {
+        'code': 'CAFFE15K',
+        'title': 'Giảm 15.000đ cho đơn từ 70.000đ',
+        'description': 'Tiết kiệm thêm khi đặt từ 2 ly cà phê trở lên.',
+        'type': 'fixed',
+        'value': 15000,
+        'min_subtotal': 70000,
+        'max_discount': 15000,
+    },
+]
+
+
+def _evaluate_promo_code(raw_code, subtotal):
+    code = (raw_code or '').strip().upper()
+    if not code:
+        return None, Decimal('0')
+
+    promo = next((item for item in PROMO_CATALOG if item['code'] == code), None)
+    if not promo:
+        raise ValueError(f"Mã khuyến mãi '{code}' không hợp lệ hoặc đã hết hạn.")
+
+    sub = Decimal(str(subtotal or 0))
+    min_sub = Decimal(str(promo['min_subtotal']))
+    if sub < min_sub:
+        raise ValueError(
+            f"Mã {code} yêu cầu đơn tối thiểu {int(min_sub):,}đ.".replace(',', '.')
+        )
+
+    if promo['type'] == 'percent':
+        raw_discount = (sub * Decimal(str(promo['value'])) / Decimal('100')).quantize(Decimal('1'))
+        max_disc = Decimal(str(promo['max_discount']))
+        discount = min(raw_discount, max_disc, sub)
+    else:
+        discount = min(Decimal(str(promo['value'])), sub)
+
+    return promo, discount
 
 
 def _create_order_logic(request):
@@ -30,6 +89,7 @@ def _create_order_logic(request):
     customer_phone = serializer.validated_data['customer_phone']
     customer_address = serializer.validated_data['customer_address']
     note = serializer.validated_data['note']
+    promo_code = serializer.validated_data.get('promo_code', '')
     raw_items = serializer.validated_data.get('items', None)
 
     # If items are not passed explicitly in payload, read from user's active Cart
@@ -86,9 +146,9 @@ def _create_order_logic(request):
                     'subtotal': item_subtotal
                 })
 
-            shipping_fee = 0
-            discount = 0
-            total_amount = calculated_subtotal + shipping_fee - discount
+            shipping_fee = Decimal('0')
+            _, discount = _evaluate_promo_code(promo_code, calculated_subtotal)
+            total_amount = max(Decimal('0'), calculated_subtotal + shipping_fee - discount)
 
             # Create Order
             order = Order.objects.create(
@@ -144,6 +204,7 @@ def _create_order_logic(request):
 
 
 def _list_orders_logic(request):
+    expire_overdue_bank_transfer_orders(user=request.user)
     orders = Order.objects.filter(user=request.user).prefetch_related('items').order_by('-created_at')
     serializer = OrderSerializer(orders, many=True)
     return Response({
@@ -191,6 +252,7 @@ def get_order(request, order_id):
     Get single order detail for current user (Ownership enforced).
     GET /api/orders/{order_id}
     """
+    expire_overdue_bank_transfer_orders(order_id=order_id)
     try:
         if getattr(request.user, 'role', None) == 'ADMIN':
             order = Order.objects.prefetch_related('items').get(id=order_id)
@@ -254,4 +316,67 @@ def cancel_order(request, order_id):
         "success": True,
         "data": OrderSerializer(order).data,
         "message": "Đơn hàng đã được hủy thành công."
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def list_promos(request):
+    """
+    List active promo codes for the cart & checkout promo picker.
+    GET /api/promos
+    """
+    return Response({
+        "success": True,
+        "data": {
+            "items": PROMO_CATALOG,
+        }
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def validate_promo(request):
+    """
+    Validate a promo code against a cart subtotal.
+    POST /api/promos/validate
+    """
+    code = (request.data.get('code') or '').strip()
+    if not code:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Vui lòng nhập mã giảm giá."
+            }
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    subtotal = request.data.get('subtotal', 0)
+    try:
+        promo, discount = _evaluate_promo_code(code, subtotal)
+    except ValueError as ve:
+        return Response({
+            "success": False,
+            "error": {
+                "code": "INVALID_PROMO",
+                "message": str(ve)
+            }
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    sub_decimal = Decimal(str(subtotal or 0))
+    final_total = max(Decimal('0'), sub_decimal - discount)
+    return Response({
+        "success": True,
+        "data": {
+            "code": promo['code'],
+            "title": promo['title'],
+            "description": promo['description'],
+            "type": promo['type'],
+            "value": promo['value'],
+            "min_subtotal": promo['min_subtotal'],
+            "max_discount": promo['max_discount'],
+            "discount_amount": float(discount),
+            "final_total": float(final_total),
+        },
+        "message": f"Đã áp dụng mã {promo['code']}."
     }, status=status.HTTP_200_OK)

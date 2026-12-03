@@ -1,4 +1,5 @@
-import { useCart } from '../store/CartContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 
 export { useCart };
 export default useCart;
+

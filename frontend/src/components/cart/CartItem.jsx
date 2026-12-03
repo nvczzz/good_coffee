@@ -4,14 +4,38 @@ import ProductPrice from '../product/ProductPrice';
 
 export default function CartItem({ item, onUpdateQuantity, onRemove }) {
   const [imageError, setImageError] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   if (!item || !item.product) return null;
 
   const product = item.product;
   const isInactive = product.status === 'INACTIVE';
 
+  const handleUpdateQuantity = async (newQty) => {
+    if (updating || removing) return; // guard: ignore if already in-flight
+    setUpdating(true);
+    try {
+      await onUpdateQuantity(item.id, newQty);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    if (updating || removing) return;
+    setRemoving(true);
+    try {
+      await onRemove(item.id);
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const isDisabled = updating || removing || isInactive;
+
   return (
-    <div className={`cart-item ${isInactive ? 'is-inactive' : ''}`}>
+    <div className={`cart-item ${isInactive ? 'is-inactive' : ''} ${updating || removing ? 'is-updating' : ''}`}>
       {/* Product Image */}
       <div className="cart-item__image-wrapper">
         {product.image_url && !imageError ? (
@@ -42,19 +66,22 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
       <div className="cart-item__quantity">
         <button
           type="button"
-          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+          onClick={() => handleUpdateQuantity(item.quantity - 1)}
           className="cart-qty-btn"
           title="Giảm số lượng"
+          disabled={isDisabled}
+          aria-disabled={isDisabled}
         >
           <Minus size={14} />
         </button>
-        <span className="cart-qty-val">{item.quantity}</span>
+        <span className="cart-qty-val">{updating ? '…' : item.quantity}</span>
         <button
           type="button"
-          onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+          onClick={() => handleUpdateQuantity(item.quantity + 1)}
           className="cart-qty-btn"
           title="Tăng số lượng"
-          disabled={isInactive}
+          disabled={isDisabled}
+          aria-disabled={isDisabled}
         >
           <Plus size={14} />
         </button>
@@ -67,9 +94,11 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
         </div>
         <button
           type="button"
-          onClick={() => onRemove(item.id)}
+          onClick={handleRemove}
           className="cart-remove-btn"
           title="Xóa sản phẩm"
+          disabled={removing || updating}
+          aria-disabled={removing || updating}
         >
           <Trash2 size={18} />
         </button>

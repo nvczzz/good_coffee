@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
-import { Coffee, User, Mail, Lock, Eye, EyeOff, UserPlus, AlertCircle, CheckCircle } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, AlertCircle, CheckCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -77,10 +77,10 @@ export default function RegisterPage() {
         {/* Brand */}
         <div className="auth-brand">
           <div className="auth-brand__icon">
-            <Coffee size={32} />
+            <img src="/src/assets/images/logo.png" alt="GOOD COFFEE" style={{ width: 80, height: 80, objectFit: 'contain', borderRadius: 12 }} />
           </div>
-          <h1 className="auth-brand__title">Cà Phê AI</h1>
-          <p className="auth-brand__subtitle">Tạo tài khoản miễn phí</p>
+          <h1 className="auth-brand__title">GOOD COFFEE</h1>
+          <p className="auth-brand__subtitle">Good Coffee - Good Day</p>
         </div>
 
         {/* Error Banner */}

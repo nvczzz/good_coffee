@@ -1,27 +1,54 @@
 import os
-import sys
-from datetime import timedelta
 from pathlib import Path
+from datetime import timedelta
 from dotenv import load_dotenv
+from django.db.backends.base.base import BaseDatabaseWrapper
+
+# Bypass Django 6.0+ minimum MySQL 8.4 version check for MySQL 8.0 compatibility
+BaseDatabaseWrapper.check_database_version_supported = lambda self: None
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-ROOT_ENV = BASE_DIR.parent / '.env'
 
-if ROOT_ENV.exists():
-    load_dotenv(ROOT_ENV)
-else:
-    load_dotenv(BASE_DIR / '.env')
+# Load .env file from root project directory or backend directory
+env_path = BASE_DIR.parent / '.env'
+if not env_path.exists():
+    env_path = BASE_DIR / '.env'
+load_dotenv(dotenv_path=env_path)
 
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', os.getenv('SECRET_KEY', 'django-insecure-change-me-in-production-cafe-ai'))
 
-DEBUG = os.getenv('DJANGO_DEBUG', os.getenv('DEBUG', 'True')).lower() in ('true', '1', 't')
+
+
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production-cafe-ai')
+DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
-    h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1')).split(',') if h.strip()
+    h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,*').split(',') if h.strip()
 ]
 
-# Custom User Model
-AUTH_USER_MODEL = 'app.User'
+# Webhook Secret Configuration
+PAYMENT_WEBHOOK_SECRET = os.getenv('PAYMENT_WEBHOOK_SECRET', 'cafe_ai_payment_webhook_secret_key_2026')
+
+# Google OAuth2 Client ID (public identifier used to verify Google tokens)
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
+
+# Frontend URL & Email configuration (for email verification & password reset)
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
+EMAIL_HOST = os.getenv('EMAIL_HOST', '').strip()
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    EMAIL_HOST_USER or 'Good Coffee <noreply@goodcoffee.local>',
+)
+_env_email_backend = os.getenv('EMAIL_BACKEND', '').strip()
+if _env_email_backend:
+    EMAIL_BACKEND = _env_email_backend
+elif EMAIL_HOST and EMAIL_HOST_USER:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -30,18 +57,20 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Third party apps
+
+    # Third-party packages
     'rest_framework',
-    'rest_framework_simplejwt',
     'corsheaders',
     'drf_spectacular',
-    # Project app
+
+    # Internal apps
     'app',
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -70,35 +99,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'app.config.wsgi.application'
 
-# Database MySQL configuration
+AUTH_USER_MODEL = 'app.User'
+
+# MySQL database configuration with SQLite fallback
 DB_HOST = os.getenv('DATABASE_HOST', 'localhost')
 DB_PORT = os.getenv('DATABASE_PORT', '3306')
 DB_NAME = os.getenv('DATABASE_NAME', 'cafe_ordering_db')
 DB_USER = os.getenv('DATABASE_USER', 'root')
 DB_PASS = os.getenv('DATABASE_PASSWORD', '')
 
-IS_TESTING = 'test' in sys.argv or 'makemigrations' in sys.argv
-
-USE_SQLITE = os.getenv('USE_SQLITE', 'False').lower() in ('true', '1', 't')
-
-if IS_TESTING or USE_SQLITE:
+if os.getenv('USE_SQLITE', 'False').lower() in ('true', '1', 'yes'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3' if not IS_TESTING else ':memory:',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 else:
+    import socket
     try:
-        # Check if MySQL is reachable before committing to MySQL configuration
-        import pymysql
-        conn = pymysql.connect(
-            host=DB_HOST,
-            port=int(DB_PORT),
-            user=DB_USER,
-            password=DB_PASS,
-            connect_timeout=2
-        )
+        conn = socket.create_connection((DB_HOST, int(DB_PORT)), timeout=2)
         conn.close()
         DATABASES = {
             'default': {
@@ -115,7 +135,6 @@ else:
             }
         }
     except Exception:
-        # Fallback to local SQLite when MySQL server is not running on localhost
         DATABASES = {
             'default': {
                 'ENGINE': 'django.db.backends.sqlite3',
@@ -135,18 +154,24 @@ TIME_ZONE = 'Asia/Ho_Chi_Minh'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+if not DEBUG:
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# REST Framework settings
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
+    'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_PERMISSION_CLASSES': (
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
-    ),
+    ],
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
         'rest_framework.renderers.BrowsableAPIRenderer',
@@ -155,7 +180,6 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-# SimpleJWT settings
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
@@ -168,7 +192,6 @@ SIMPLE_JWT = {
     'USER_ID_CLAIM': 'user_id',
 }
 
-# drf-spectacular settings
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Đặt hàng tại quán cà phê API',
     'DESCRIPTION': 'REST API documentation for Coffee Ordering System',
@@ -176,8 +199,11 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
-# CORS settings
 CORS_ALLOWED_ORIGINS = [
-    o.strip() for o in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()
+    o.strip() for o in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()
+]

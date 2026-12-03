@@ -52,6 +52,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=255)
     email = models.EmailField(max_length=255, unique=True)
+    phone = models.CharField(max_length=20, blank=True, default='')
+    avatar_url = models.TextField(blank=True, default='')
+    is_email_verified = models.BooleanField(default=False)
     role = models.CharField(
         max_length=20,
         choices=RoleChoices.choices,
@@ -87,3 +90,31 @@ class User(AbstractBaseUser, PermissionsMixin):
         if self.role == RoleChoices.ADMIN:
             self.is_staff = True
         super().save(*args, **kwargs)
+
+
+class LoginHistory(models.Model):
+    """Records successful sign-in events for account security review."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='login_history',
+        db_column='user_id',
+    )
+    provider = models.CharField(max_length=20, default='EMAIL')
+    ip_address = models.CharField(max_length=45, blank=True, default='')
+    user_agent = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'login_history'
+        verbose_name = 'Login History'
+        verbose_name_plural = 'Login Histories'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', '-created_at'], name='idx_login_hist_user_time'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.email} [{self.provider}] @ {self.created_at}"

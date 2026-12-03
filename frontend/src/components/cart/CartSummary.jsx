@@ -1,15 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { ShoppingBag, ArrowRight, ShieldCheck } from 'lucide-react';
 import ProductPrice from '../product/ProductPrice';
 
 export default function CartSummary({ subtotal, itemCount }) {
-  const [checkoutNotice, setCheckoutNotice] = useState(false);
-
-  const handleCheckoutClick = () => {
-    setCheckoutNotice(true);
-    setTimeout(() => setCheckoutNotice(false), 4000);
-  };
-
   return (
     <div className="cart-summary-card">
       <h3 className="cart-summary__title">Tóm tắt đơn hàng</h3>
@@ -31,21 +25,20 @@ export default function CartSummary({ subtotal, itemCount }) {
         <ProductPrice price={subtotal} className="total-price-val" />
       </div>
 
-      <button
-        onClick={handleCheckoutClick}
-        className="btn-primary checkout-btn"
-        disabled={itemCount === 0}
+      <Link
+        to="/checkout"
+        className={`btn-primary checkout-btn${itemCount === 0 ? ' btn-disabled' : ''}`}
+        aria-disabled={itemCount === 0}
+        onClick={(e) => itemCount === 0 && e.preventDefault()}
       >
         <ShoppingBag size={20} />
-        Tiến hành thanh toán <ArrowRight size={18} />
-      </button>
+        Tiến hành đặt hàng <ArrowRight size={18} />
+      </Link>
 
-      {checkoutNotice && (
-        <div className="checkout-notice">
-          <ShieldCheck size={18} />
-          Tính năng Thanh toán (Checkout) sẽ được triển khai ở bước tiếp theo theo kế hoạch.
-        </div>
-      )}
+      <div className="cart-summary-security">
+        <ShieldCheck size={16} />
+        <span>Giá chính thức do Backend xác nhận</span>
+      </div>
     </div>
   );
 }

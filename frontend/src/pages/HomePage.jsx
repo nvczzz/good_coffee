@@ -1,69 +1,244 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Coffee, ShieldCheck, Database, Server, Smartphone } from 'lucide-react';
+import { Coffee, ArrowRight, Sparkles, Clock, Flame, Award, ChevronRight, Check, Heart } from 'lucide-react';
+import categoryService from '../services/categoryService';
 
 export default function HomePage() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const res = await categoryService.getCategories({ status: 'ACTIVE' });
+        if (res.success && Array.isArray(res.data)) {
+          setCategories(res.data);
+        }
+      } catch (err) {
+        console.error('Error loading home categories:', err);
+      }
+    }
+    loadCategories();
+  }, []);
+
   return (
-    <div>
-      <section className="hero-card">
-        <Coffee size={48} color="#faedcd" style={{ marginBottom: '1rem' }} />
-        <h1 className="hero-title">Hệ Thống Đặt Hàng Tại Quán Cà Phê</h1>
-        <p className="hero-subtitle">
-          Nền tảng đặt cà phê hiện đại. Kiến trúc chuẩn mực kết nối React SPA, Python REST API và MySQL Database.
-        </p>
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/menu" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Coffee size={20} /> Khám Phá Thực Đơn
-          </Link>
-          <Link to="/health" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            API Health
-          </Link>
-        </div>
+    <div className="home-page">
+      {/* Hero Section (75–90vh) */}
+      <section className="hero-cinematic">
+        <div className="hero-bg-image" />
+        <div className="hero-backdrop-overlay" />
+        <div className="hero-content">
+          <div className="hero-badge">
+            <Sparkles size={14} className="hero-badge-icon" />
+            <span>GOOD COFFEE · GOOD DAY</span>
+          </div>
 
+          <h1 className="hero-title-main typography-h1">
+            Đánh Thức Vị Giác.<br />Bắt Đầu Ngày Mới.
+          </h1>
+
+          <p className="hero-subtitle-motto typography-label">
+            Những khoảnh khắc đẹp bắt đầu từ một tách cà phê ngon.
+          </p>
+
+          <p className="hero-description typography-body">
+            Thưởng thức nghệ thuật pha chế tinh tế hòa quyện từ những hạt cà phê hảo hạng nhất.
+            Không gian hiện đại và trải nghiệm gọi món tiện lợi ngay tại bàn.
+          </p>
+
+          <div className="hero-actions">
+            <Link to="/menu" className="btn-hero-primary typography-button">
+              <Coffee size={20} />
+              <span>Khám Phá Thực Đơn</span>
+              <ArrowRight size={18} />
+            </Link>
+            <a href="#story" className="btn-hero-secondary typography-button">
+              <span>Câu Chuyện Của Chúng Tôi</span>
+            </a>
+          </div>
+
+          {/* Feature Strip */}
+          <div className="hero-features-ribbon">
+            <div className="ribbon-item">
+              <Flame size={18} className="ribbon-icon" />
+              <span>SPECIALTY COFFEE</span>
+            </div>
+            <div className="ribbon-divider" />
+            <div className="ribbon-item">
+              <Award size={18} className="ribbon-icon" />
+              <span>FRESHLY BREWED</span>
+            </div>
+            <div className="ribbon-divider" />
+            <div className="ribbon-item">
+              <Clock size={18} className="ribbon-icon" />
+              <span>PREMIUM BEANS</span>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
-        <div className="card">
-          <div className="card-title">
-            <Smartphone color="#6f4e37" size={24} />
-            Frontend React SPA
+      {/* Khám Phá Hương Vị (3 Category Showcase Cards) */}
+      <section className="home-section category-showcase-section">
+        <div className="section-header-cinematic">
+          <div>
+            <span className="section-subtitle typography-label">HƯƠNG VỊ ĐỘC ĐÁO</span>
+            <h2 className="section-title typography-h2">Khám Phá Hương Vị</h2>
           </div>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-            Xây dựng với React, định hướng Mobile-first, quản lý client state, UI responsive và giao tiếp API qua HTTP/JSON.
-          </p>
+          <Link to="/menu" className="section-link-more typography-label">
+            <span>Đến thực đơn</span>
+            <ChevronRight size={16} />
+          </Link>
         </div>
 
-        <div className="card">
-          <div className="card-title">
-            <Server color="#6f4e37" size={24} />
-            Python REST API
-          </div>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-            Django REST Framework đảm nhận Business Logic, Validation, Authentication, và bảo mật hệ thống.
-          </p>
-        </div>
+        <div className="categories-cinematic-grid">
+          {categories.length > 0 ? (
+            categories.slice(0, 3).map((cat, idx) => {
+              const categoryImages = [
+                'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80',
+              ];
+              const bgImg = categoryImages[idx % categoryImages.length];
 
-        <div className="card">
-          <div className="card-title">
-            <Database color="#6f4e37" size={24} />
-            MySQL Database
-          </div>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-            Nguồn dữ liệu đáng tin cậy duy nhất (Source of Truth), lưu trữ thực thể người dùng, sản phẩm, giỏ hàng và đơn hàng.
-          </p>
+              return (
+                <Link
+                  key={cat.id}
+                  to={`/menu?category=${cat.id}`}
+                  className="category-cinematic-card"
+                  style={{ backgroundImage: `url(${bgImg})` }}
+                >
+                  <div className="category-card-overlay" />
+                  <div className="category-card-content">
+                    <div className="category-icon-box">
+                      <Coffee size={24} />
+                    </div>
+                    <h3 className="category-card-title typography-h3">{cat.name}</h3>
+                    <p className="category-card-desc typography-label">
+                      {cat.description || 'Thức uống được pha chế tỉ mỉ từng giọt chuẩn vị.'}
+                    </p>
+                    <span className="category-card-cta typography-button">
+                      Khám phá <ArrowRight size={16} />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })
+          ) : (
+            <>
+              <Link
+                to="/menu"
+                className="category-cinematic-card"
+                style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80)' }}
+              >
+                <div className="category-card-overlay" />
+                <div className="category-card-content">
+                  <div className="category-icon-box"><Coffee size={24} /></div>
+                  <h3 className="category-card-title typography-h3">Cà Phê Truyền Thống</h3>
+                  <p className="category-card-desc typography-label">Cà phê phin nguyên chất đậm đà chuẩn gu Việt.</p>
+                  <span className="category-card-cta typography-button">Khám phá <ArrowRight size={16} /></span>
+                </div>
+              </Link>
+              <Link
+                to="/menu"
+                className="category-cinematic-card"
+                style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80)' }}
+              >
+                <div className="category-card-overlay" />
+                <div className="category-card-content">
+                  <div className="category-icon-box"><Coffee size={24} /></div>
+                  <h3 className="category-card-title typography-h3">Cà Phê Ý / Espresso</h3>
+                  <p className="category-card-desc typography-label">Latte, Cappuccino chuẩn phong cách Ý sánh mịn.</p>
+                  <span className="category-card-cta typography-button">Khám phá <ArrowRight size={16} /></span>
+                </div>
+              </Link>
+              <Link
+                to="/menu"
+                className="category-cinematic-card"
+                style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80)' }}
+              >
+                <div className="category-card-overlay" />
+                <div className="category-card-content">
+                  <div className="category-icon-box"><Coffee size={24} /></div>
+                  <h3 className="category-card-title typography-h3">Cà Phê Đặc Biệt</h3>
+                  <p className="category-card-desc typography-label">Cà phê muối, cold brew và sáng tạo độc đáo.</p>
+                  <span className="category-card-cta typography-button">Khám phá <ArrowRight size={16} /></span>
+                </div>
+              </Link>
+            </>
+          )}
         </div>
       </section>
 
-      <div className="card" style={{ marginTop: '1.5rem', background: '#faf0ca', borderColor: '#f4d35e' }}>
-        <div className="card-title" style={{ color: '#0d3b66' }}>
-          <ShieldCheck size={24} /> Quyền hạn & Bảo mật Kiến trúc
+      {/* Brand Story Editorial Section */}
+      <section id="story" className="brand-story-section">
+        <div className="brand-story-grid">
+          <div className="brand-story-image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1000&q=80"
+              alt="GOOD COFFEE Story"
+              className="brand-story-image"
+            />
+            <div className="brand-story-image-badge">
+              <Sparkles size={16} />
+              <span>GOOD COFFEE STORY</span>
+            </div>
+          </div>
+
+          <div className="brand-story-content">
+            <span className="story-badge typography-label">CÂU CHUYỆN THƯƠNG HIỆU</span>
+            <h2 className="story-title typography-h2">Không chỉ là cà phê. Đó là một khoảnh khắc.</h2>
+            <p className="story-text typography-body">
+              Tại <strong>GOOD COFFEE</strong>, mỗi hạt cà phê đều chứa đựng một câu chuyện về vùng đất, 
+              con người và tình yêu dành cho hương vị nguyên bản. Chúng tôi chọn lọc tỉ mỉ từng hạt Robusta Buôn Ma Thuột 
+              và Arabica Cầu Đất, rang xay theo quy trình kiểm soát nhiệt độ nghiêm ngặt để mang tới tách cà phê tròn vị nhất.
+            </p>
+            
+            <div className="brand-highlights">
+              <div className="highlight-item typography-body">
+                <Check size={18} className="highlight-icon" />
+                <span>100% Hạt cà phê chọn lọc nguyên chất</span>
+              </div>
+              <div className="highlight-item typography-body">
+                <Check size={18} className="highlight-icon" />
+                <span>Rang xay tươi mới mỗi ngày chuẩn quy trình Barista</span>
+              </div>
+              <div className="highlight-item typography-body">
+                <Check size={18} className="highlight-icon" />
+                <span>Trải nghiệm không gian ấm cúng và phong cách phục vụ tận tâm</span>
+              </div>
+            </div>
+
+            <div className="story-stats">
+              <div className="stat-item">
+                <span className="stat-number">100%</span>
+                <span className="stat-label typography-caption">Hạt Nguyên Chất</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-number">15+</span>
+                <span className="stat-label typography-caption">Công Thức Độc Quyền</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-number">&lt; 5 Phút</span>
+                <span className="stat-label typography-caption">Thời Gian Phục Vụ</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <ul style={{ paddingLeft: '1.25rem', color: '#0d3b66', lineHeight: '1.7', fontSize: '0.95rem' }}>
-          <li>React tuyệt đối không kết nối trực tiếp đến MySQL.</li>
-          <li>Giá đơn hàng và tổng tiền được xác thực & tính toán hoàn toàn phía Backend.</li>
-          <li>Phân quyền CUSTOMER và ADMIN được kiểm tra nghiêm ngặt tại Python Backend.</li>
-        </ul>
-      </div>
+      </section>
+
+      {/* Final Call-to-action Banner */}
+      <section className="cta-banner-section">
+        <div className="cta-banner-bg" />
+        <div className="cta-banner-content">
+          <h2 className="cta-banner-title typography-h2">Your perfect coffee is waiting.</h2>
+          <p className="cta-banner-subtitle typography-body">
+            Những khoảnh khắc đẹp bắt đầu từ một tách cà phê ngon. Khám phá ngay thực đơn đa dạng từ GOOD COFFEE.
+          </p>
+          <Link to="/menu" className="btn-cta-gold typography-button">
+            <span>Khám Phá Thực Đơn</span>
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
