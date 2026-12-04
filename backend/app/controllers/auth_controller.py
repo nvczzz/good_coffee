@@ -31,6 +31,7 @@ from app.schemas import (
 )
 
 
+# Bộ sinh token xác thực email gắn với trạng thái xác minh thay vì last_login
 class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
     """Token generator tied to verification state rather than last_login."""
 
@@ -41,6 +42,7 @@ class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
 email_verification_token_generator = EmailVerificationTokenGenerator()
 
 
+# Gom các lỗi validation từ serializer thành chuỗi thông báo
 def _first_serializer_error(serializer):
     error_messages = []
     for field, errors in serializer.errors.items():
@@ -48,6 +50,7 @@ def _first_serializer_error(serializer):
     return "; ".join(error_messages)
 
 
+# Lấy địa chỉ IP thực của client (ưu tiên X-Forwarded-For nếu qua proxy)
 def _get_client_ip(request):
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
     if forwarded:
@@ -55,6 +58,7 @@ def _get_client_ip(request):
     return (request.META.get('REMOTE_ADDR') or '')[:45]
 
 
+# Cập nhật thời điểm đăng nhập cuối và ghi nhận lịch sử đăng nhập
 def _record_login_history(request, user, provider='EMAIL'):
     user.last_login = timezone.now()
     user.save(update_fields=['last_login'])
@@ -70,6 +74,7 @@ def _is_dev_console_email():
     return bool(getattr(settings, 'DEBUG', False)) and 'console' in getattr(settings, 'EMAIL_BACKEND', '')
 
 
+# Gửi email chứa liên kết xác thực tài khoản tới người dùng
 def _send_verification_email(user):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = email_verification_token_generator.make_token(user)
@@ -92,6 +97,7 @@ def _send_verification_email(user):
     return verify_url
 
 
+# Gửi email chứa liên kết đặt lại mật khẩu tới người dùng
 def _send_password_reset_email(user):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
@@ -114,6 +120,7 @@ def _send_password_reset_email(user):
     return reset_url
 
 
+# Giải mã uid base64 và kiểm tra tính hợp lệ của token bảo mật
 def _resolve_user_from_uid_token(uidb64, token, generator):
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
@@ -125,6 +132,7 @@ def _resolve_user_from_uid_token(uidb64, token, generator):
     return user
 
 
+# Tạo cặp JWT access/refresh token và đính kèm role, email vào payload
 def get_tokens_for_user(user, remember_me=True):
     refresh = RefreshToken.for_user(user)
     if not remember_me:
@@ -138,6 +146,7 @@ def get_tokens_for_user(user, remember_me=True):
     }
 
 
+# Đăng ký tài khoản khách hàng mới, gửi email xác thực và cấp JWT
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register(request):
@@ -180,6 +189,7 @@ def register(request):
     }, status=status.HTTP_201_CREATED)
 
 
+# Đăng nhập bằng email/mật khẩu, kiểm tra trạng thái ACTIVE và trả về JWT
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login(request):
@@ -242,6 +252,7 @@ def login(request):
     }, status=status.HTTP_200_OK)
 
 
+# Cấp lại access token mới từ refresh token hợp lệ
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def refresh_token(request):
@@ -291,6 +302,7 @@ def refresh_token(request):
         }, status=status.HTTP_401_UNAUTHORIZED)
 
 
+# Xem hoặc cập nhật thông tin hồ sơ người dùng đang đăng nhập
 @api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def current_user(request):
@@ -334,6 +346,7 @@ def current_user(request):
     }, status=status.HTTP_200_OK)
 
 
+# Đổi mật khẩu (hoặc đặt mật khẩu lần đầu cho tài khoản đăng nhập Google)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def change_password(request):
@@ -393,6 +406,7 @@ def change_password(request):
     }, status=status.HTTP_200_OK)
 
 
+# Yêu cầu gửi email đặt lại mật khẩu (trả thông báo chung để tránh lộ email tồn tại)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def forgot_password(request):
@@ -437,6 +451,7 @@ def forgot_password(request):
     }, status=status.HTTP_200_OK)
 
 
+# Đặt lại mật khẩu mới bằng uid và token từ email
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def reset_password(request):
@@ -479,6 +494,7 @@ def reset_password(request):
     }, status=status.HTTP_200_OK)
 
 
+# Xác thực email người dùng qua uid và token
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def verify_email(request):
@@ -523,6 +539,7 @@ def verify_email(request):
     }, status=status.HTTP_200_OK)
 
 
+# Gửi lại email xác thực cho người dùng chưa xác minh email
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def resend_verification(request):
@@ -564,6 +581,7 @@ def resend_verification(request):
     }, status=status.HTTP_200_OK)
 
 
+# Lấy 20 lần đăng nhập gần nhất của tài khoản hiện tại
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def login_history(request):
@@ -578,6 +596,7 @@ def login_history(request):
     }, status=status.HTTP_200_OK)
 
 
+# Đăng xuất (client tự xóa JWT ở phía trình duyệt)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout(request):
@@ -604,6 +623,7 @@ def _fetch_google_json(url, headers=None):
         raise ValueError("Không thể kết nối tới Google để xác thực tài khoản.") from exc
 
 
+# Xác thực Google id_token hoặc access_token với API của Google
 def _verify_google_token(access_token=None, id_token=None):
     expected_client_id = getattr(settings, 'GOOGLE_CLIENT_ID', '') or ''
 
@@ -643,6 +663,7 @@ def _verify_google_token(access_token=None, id_token=None):
     raise ValueError("Thiếu token xác thực Google.")
 
 
+# Trả về Google Client ID công khai cho frontend khởi tạo đăng nhập Google
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def google_config(request):
@@ -660,6 +681,7 @@ def google_config(request):
     }, status=status.HTTP_200_OK)
 
 
+# Đăng nhập hoặc tự động tạo tài khoản khách hàng từ Google OAuth token
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def google_login(request):

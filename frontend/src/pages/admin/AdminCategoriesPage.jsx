@@ -2,19 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, FolderTree, RefreshCw, AlertCircle, CheckCircle } from 'lucide-react';
 import adminService from '../../services/adminService.js';
 
+// Trang quản lý danh mục sản phẩm (thêm, sửa, xóa/vô hiệu hóa) cho Admin
 export default function AdminCategoriesPage() {
+  // State danh sách danh mục, trạng thái tải và thông báo thao tác
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actionMsg, setActionMsg] = useState(null);
 
-  // Modal State
+  // State điều khiển modal thêm/sửa danh mục
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [form, setForm] = useState({ name: '', description: '', status: 'ACTIVE' });
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Tải toàn bộ danh sách danh mục từ API
   const fetchCategories = async () => {
     setLoading(true);
     setError(null);
@@ -32,6 +35,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  // Tải danh mục khi component mount
   useEffect(() => {
     fetchCategories();
   }, []);
@@ -50,6 +54,7 @@ export default function AdminCategoriesPage() {
     setIsModalOpen(true);
   };
 
+  // Xử lý validate và gửi form tạo mới hoặc cập nhật danh mục
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setFormError(null);
@@ -95,6 +100,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  // Xác nhận và gọi API xóa/vô hiệu hóa danh mục
   const handleDelete = async (cat) => {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa/vô hiệu hóa danh mục "${cat.name}"?`)) return;
 
@@ -133,6 +139,7 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
+      {/* Bảng danh sách danh mục hoặc trạng thái tải/lỗi/trống */}
       {loading ? (
         <div className="admin-loading-screen">
           <RefreshCw size={24} className="spin-icon" />
@@ -192,7 +199,7 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      {/* CREATE / EDIT MODAL */}
+      {/* Modal thêm / chỉnh sửa danh mục */}
       {isModalOpen && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-card">

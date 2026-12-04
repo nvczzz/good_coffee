@@ -4,11 +4,13 @@ import { User, Package, Shield, LogOut } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import ProfileAvatar from '../profile/ProfileAvatar.jsx';
 
+// Sidebar điều hướng khu vực tài khoản cá nhân trên desktop
 export default function AccountSidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
 
+  // Đăng xuất và chuyển hướng về trang đăng nhập
   const handleLogout = async () => {
     setLoggingOut(true);
     try {

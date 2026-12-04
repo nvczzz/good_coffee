@@ -4,29 +4,12 @@ import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ArrowLeft, Coffee, Shield
 import { useCart } from '../hooks/useCart.js';
 import orderService from '../services/orderService.js';
 import ProductPrice from '../components/product/ProductPrice';
+import { getProductImage } from '../utils/product.js';
 
-const FALLBACK_IMAGES = {
-  den: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80',
-  sua: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=400&q=80',
-  espresso: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=400&q=80',
-  muoi: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=400&q=80',
-  default: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80',
-};
-
-function getItemImage(product) {
-  if (product?.image_url && typeof product.image_url === 'string' && product.image_url.trim().length > 0) {
-    return product.image_url;
-  }
-  const name = (product?.name || '').toLowerCase();
-  if (name.includes('muối')) return FALLBACK_IMAGES.muoi;
-  if (name.includes('sữa')) return FALLBACK_IMAGES.sua;
-  if (name.includes('đen')) return FALLBACK_IMAGES.den;
-  if (name.includes('espresso') || name.includes('latte')) return FALLBACK_IMAGES.espresso;
-  return FALLBACK_IMAGES.default;
-}
-
+// Trang giỏ hàng: hiển thị danh sách món, chỉnh số lượng, áp dụng mã giảm giá và tóm tắt đơn hàng
 export default function CartPage() {
   const navigate = useNavigate();
+  // Lấy dữ liệu và các hàm thao tác giỏ hàng + khuyến mãi từ CartContext
   const {
     items: cartItems,
     updateQuantity,
@@ -41,6 +24,7 @@ export default function CartPage() {
     cartCount,
   } = useCart();
 
+  // State quản lý ô nhập mã khuyến mãi và danh sách ưu đãi hiện có
   const [promoInput, setPromoInput] = useState(appliedPromo?.code || '');
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoFeedback, setPromoFeedback] = useState(null);
@@ -48,6 +32,7 @@ export default function CartPage() {
   const [promoCatalog, setPromoCatalog] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
 
+  // Kiểm tra và áp dụng mã giảm giá lên giỏ hàng hiện tại
   const handleApplyPromo = async (codeToApply) => {
     const targetCode = (codeToApply ?? promoInput).trim();
     if (!targetCode) {
@@ -68,12 +53,14 @@ export default function CartPage() {
     }
   };
 
+  // Gỡ bỏ mã giảm giá đang áp dụng
   const handleRemovePromo = () => {
     removePromo();
     setPromoInput('');
     setPromoFeedback(null);
   };
 
+  // Bật/tắt danh sách ưu đãi và tải danh mục mã khuyến mãi lần đầu mở
   const handleTogglePromoList = async () => {
     const nextOpen = !showPromoList;
     setShowPromoList(nextOpen);
@@ -87,6 +74,7 @@ export default function CartPage() {
     }
   };
 
+  // Hiển thị trạng thái giỏ hàng trống nếu chưa có sản phẩm nào
   if (!cartItems || cartItems.length === 0) {
     return (
       <div className="cart-page">
@@ -117,7 +105,7 @@ export default function CartPage() {
 
       {/* 2 Column Layout */}
       <div className="cart-layout">
-        {/* Left 65%: Cart Items List */}
+        {/* Cột trái: Danh sách sản phẩm trong giỏ và nút điều chỉnh số lượng */}
         <div className="cart-items-column">
           <div className="cart-items-card">
             <div className="cart-items-header">
@@ -137,7 +125,7 @@ export default function CartPage() {
                     {/* Image & Title */}
                     <div className="cart-item-main">
                       <img
-                        src={getItemImage(item.product)}
+                        src={getProductImage(item.product)}
                         alt={item.product?.name}
                         className="cart-item-thumb"
                       />
@@ -210,7 +198,7 @@ export default function CartPage() {
           </div>
         </div>
 
-        {/* Right 35%: Promo Code & Order Summary */}
+        {/* Cột phải: Ô nhập mã khuyến mãi, danh sách ưu đãi và tổng tiền thanh toán */}
         <div className="cart-summary-column">
           <div className="cart-summary-card">
             <div className="promo-box">

@@ -6,6 +6,7 @@ import productService from '../services/productService';
 import ProductGrid from '../components/product/ProductGrid';
 import ErrorState from '../components/common/ErrorState';
 import EmptyState from '../components/common/EmptyState';
+import { matchesProductQuery } from '../utils/product.js';
 
 const ITEMS_PER_PAGE = 9;
 
@@ -16,6 +17,7 @@ const PRICE_OPTIONS = [
   { id: 'above_60k', label: 'Trên 60.000đ', min: '60000', max: '' },
 ];
 
+// Khung xương loading hiển thị trong lúc chờ tải danh sách sản phẩm
 function MenuSkeletonGrid() {
   return (
     <div className="products-grid" aria-busy="true" aria-label="Đang tải thực đơn">
@@ -34,21 +36,13 @@ function MenuSkeletonGrid() {
   );
 }
 
-function normalizeVietnameseText(str = '') {
-  return String(str)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .trim();
-}
-
+// Trang thực đơn: lọc theo danh mục, khoảng giá, từ khóa tìm kiếm, sắp xếp và phân trang
 export default function MenuPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get('category');
   const searchQuery = searchParams.get('search') || '';
 
+  // State danh mục, bộ lọc giá/sắp xếp, phân trang và dữ liệu sản phẩm
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(categoryParam ? Number(categoryParam) : null);
 
@@ -69,12 +63,12 @@ export default function MenuPage() {
   const selectedPriceOption =
     PRICE_OPTIONS.find((opt) => opt.id === selectedPriceId) || null;
 
-  // Sync URL query param
+  // Đồng bộ danh mục đang chọn với query param trên URL
   useEffect(() => {
     setSelectedCategory(categoryParam ? Number(categoryParam) : null);
   }, [categoryParam]);
 
-  // Load Categories on mount
+  // Tải danh sách danh mục đang hoạt động khi mở trang
   useEffect(() => {
     async function loadCategories() {
       setLoadingCategories(true);
@@ -87,7 +81,7 @@ export default function MenuPage() {
     loadCategories();
   }, []);
 
-  // Fetch Products with category, price, sort, search, and page params from backend
+  // Gọi API lấy danh sách sản phẩm theo bộ lọc, sắp xếp và lọc thêm theo từ khóa tìm kiếm
   const fetchProducts = useCallback(async () => {
     setLoadingProducts(true);
     setError(null);
@@ -109,17 +103,7 @@ export default function MenuPage() {
       let pagesCount = res.data.total_pages || 1;
 
       if (searchQuery.trim()) {
-        const normalizedQuery = normalizeVietnameseText(searchQuery);
-        items = items.filter((p) => {
-          const nameNorm = normalizeVietnameseText(p.name);
-          const catNorm = normalizeVietnameseText(p.category?.name || '');
-          const slugNorm = normalizeVietnameseText(p.slug || '');
-          return (
-            nameNorm.includes(normalizedQuery) ||
-            catNorm.includes(normalizedQuery) ||
-            slugNorm.includes(normalizedQuery)
-          );
-        });
+        items = items.filter((p) => matchesProductQuery(p, searchQuery));
         pagesCount = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
         const startIdx = (page - 1) * ITEMS_PER_PAGE;
         items = items.slice(startIdx, startIdx + ITEMS_PER_PAGE);
@@ -133,6 +117,7 @@ export default function MenuPage() {
     setLoadingProducts(false);
   }, [page, selectedCategory, searchQuery, selectedPriceOption, sortBy]);
 
+  // Tự động tải lại sản phẩm khi bộ lọc hoặc trang thay đổi
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
@@ -172,6 +157,7 @@ export default function MenuPage() {
   const activeCategoryName =
     categories.find((c) => c.id === selectedCategory)?.name || '';
 
+  // Render nhóm bộ lọc danh mục và khoảng giá (dùng chung cho sidebar và drawer mobile)
   const renderFilterGroups = (idPrefix) => (
     <>
       {/* Category Filter */}
@@ -261,7 +247,7 @@ export default function MenuPage() {
         </div>
       </section>
 
-      {/* Product Catalog Toolbar */}
+      {/* Thanh công cụ hiển thị badge bộ lọc đang chọn và dropdown sắp xếp */}
       <div className="menu-catalog-toolbar">
         <div className="toolbar-left">
           <button
@@ -346,7 +332,7 @@ export default function MenuPage() {
         </div>
       </div>
 
-      {/* Simplified Filter Sidebar + Product Grid */}
+      {/* Bố cục chính: sidebar bộ lọc bên trái và lưới sản phẩm bên phải */}
       <div className="menu-main-layout">
         <aside className="menu-filter-sidebar" aria-label="Bộ lọc sản phẩm">
           <div className="filter-sidebar-header">
@@ -429,7 +415,7 @@ export default function MenuPage() {
         </section>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Ngăn kéo bộ lọc dành cho giao diện mobile */}
       {mobileFilterOpen && (
         <div
           className="mobile-filter-drawer-overlay"

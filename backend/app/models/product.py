@@ -1,16 +1,18 @@
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
-from django.utils.text import slugify
-from .category import Category, vietnamese_slugify
+from .category import Category, SluggedModelMixin
 from .user import User
 
 
+# Trạng thái hiển thị của sản phẩm
 class ProductStatus(models.TextChoices):
     ACTIVE = 'ACTIVE', 'ACTIVE'
     INACTIVE = 'INACTIVE', 'INACTIVE'
 
 
-class Product(models.Model):
+# Sản phẩm đồ uống / món ăn thuộc danh mục, tự động sinh slug duy nhất
+class Product(SluggedModelMixin, models.Model):
+    slug_prefix = 'product'
     id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(
         Category,
@@ -34,6 +36,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Kiểm tra sản phẩm có đang giảm giá so với giá gốc hay không
     @property
     def is_on_sale(self):
         return self.original_price is not None and self.original_price > self.price
@@ -54,34 +57,8 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.name} — {self.price} [{self.status}]"
 
-    def save(self, *args, **kwargs):
-        if self.pk:
-            orig = Product.objects.filter(pk=self.pk).values('name', 'slug').first()
-            if not orig or orig['name'] != self.name or not self.slug:
-                self.slug = self._generate_unique_slug()
-        else:
-            if not self.slug:
-                self.slug = self._generate_unique_slug()
-        super().save(*args, **kwargs)
 
-    def _generate_unique_slug(self):
-        base_slug = vietnamese_slugify(self.name)
-        if not base_slug:
-            base_slug = f"product-{self.pk or 'new'}"
-        slug = base_slug
-        counter = 1
-        qs = Product.objects.filter(slug=slug)
-        if self.pk:
-            qs = qs.exclude(pk=self.pk)
-        while qs.exists():
-            slug = f"{base_slug}-{counter}"
-            counter += 1
-            qs = Product.objects.filter(slug=slug)
-            if self.pk:
-                qs = qs.exclude(pk=self.pk)
-        return slug
-
-
+# Đánh giá và số sao (1-5) của khách hàng dành cho sản phẩm
 class ProductReview(models.Model):
     """Customer product rating and review."""
 
@@ -123,6 +100,7 @@ class ProductReview(models.Model):
         return f"{self.reviewer_name} ({self.rating}★) on {self.product_id}"
 
 
+# Phản hồi cho đánh giá sản phẩm (từ nhân viên/admin hoặc khách hàng)
 class ReviewReply(models.Model):
     """Reply to a product review (from staff/admin or customers)."""
 

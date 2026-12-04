@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import authService from '../services/authService.js';
 import ProfileAvatar from '../components/profile/ProfileAvatar.jsx';
 
+// Thu nhỏ và nén ảnh đại diện sang Data URL (JPEG) trước khi gửi lên server
 function resizeImageToDataUrl(file, maxSize = 256) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -29,8 +30,10 @@ function resizeImageToDataUrl(file, maxSize = 256) {
   });
 }
 
+// Trang hồ sơ cá nhân: xem/cập nhật họ tên, số điện thoại, ảnh đại diện và xác thực email
 export default function ProfilePage() {
   const { user: authUser, isLoading, updateUser } = useAuth();
+  // State dữ liệu hồ sơ, chế độ chỉnh sửa, tải ảnh đại diện và phản hồi trạng thái
   const [currentUser, setCurrentUser] = useState(authUser);
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(authUser?.name || '');
@@ -42,6 +45,7 @@ export default function ProfilePage() {
   const [statusFeedback, setStatusFeedback] = useState(null);
   const fileInputRef = useRef(null);
 
+  // Đồng bộ dữ liệu form khi thông tin user từ AuthContext thay đổi
   useEffect(() => {
     if (authUser) {
       setCurrentUser(authUser);
@@ -63,6 +67,7 @@ export default function ProfilePage() {
     }
   };
 
+  // Kiểm tra hợp lệ họ tên và định dạng số điện thoại Việt Nam
   const validate = () => {
     const errors = {};
     if (!name.trim()) {
@@ -88,6 +93,7 @@ export default function ProfilePage() {
     setStatusFeedback(null);
   };
 
+  // Gửi yêu cầu cập nhật họ tên và số điện thoại lên API
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatusFeedback(null);
@@ -126,6 +132,7 @@ export default function ProfilePage() {
     }
   };
 
+  // Gửi lại email xác thực tài khoản
   const handleResendVerification = async () => {
     setStatusFeedback(null);
     setSendingVerify(true);
@@ -146,6 +153,7 @@ export default function ProfilePage() {
     }
   };
 
+  // Kiểm tra định dạng/dung lượng ảnh, resize và cập nhật ảnh đại diện
   const handleAvatarFileChange = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -222,7 +230,7 @@ export default function ProfilePage() {
         <p className="account-subpage-subtitle">Quản lý thông tin cá nhân của bạn tại GOOD COFFEE.</p>
       </div>
 
-      {/* Profile Overview Card */}
+      {/* Thẻ tổng quan hồ sơ và thao tác tải/xóa ảnh đại diện */}
       <div className="profile-overview-card">
         <div className="profile-overview-avatar-block">
           <ProfileAvatar name={currentUser?.name} src={currentUser?.avatar_url} size="large" />
@@ -282,7 +290,7 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* Personal Information Form Card */}
+      {/* Biểu mẫu thông tin cá nhân và trạng thái xác thực email */}
       <div className="account-card-panel">
         <div className="panel-header">
           <h3 className="panel-title">Thông tin cá nhân</h3>

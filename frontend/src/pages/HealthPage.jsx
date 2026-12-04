@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { checkHealth } from '../services/healthService';
 import { Activity, CheckCircle2, XCircle, RefreshCw, Server } from 'lucide-react';
 
+// Trang kiểm tra tình trạng kết nối và phản hồi của Backend Health Check API
 export default function HealthPage() {
+  // State lưu trạng thái tải, dữ liệu health check và lỗi kết nối
   const [loading, setLoading] = useState(true);
   const [healthData, setHealthData] = useState(null);
   const [error, setError] = useState(null);
 
+  // Gọi API /api/health để kiểm tra trạng thái server
   const fetchHealth = async () => {
     setLoading(true);
     setError(null);
@@ -19,6 +22,7 @@ export default function HealthPage() {
     setLoading(false);
   };
 
+  // Tự động kiểm tra health check khi mở trang
   useEffect(() => {
     fetchHealth();
   }, []);

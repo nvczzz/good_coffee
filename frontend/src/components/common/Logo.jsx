@@ -10,6 +10,7 @@ import logoImg from '../../assets/images/logo.png';
  *   className – className tuỳ chỉnh thêm vào wrapper
  */
 export default function Logo({ size = 'md', showText = false, className = '' }) {
+  // Ánh xạ kích thước logo (ảnh, tiêu đề, tagline) theo prop size
   const sizeMap = {
     sm:  { img: 32,  title: 'var(--font-size-label)', titleWeight: 'var(--font-weight-bold)', tagline: 'var(--font-size-caption-sm)' },
     md:  { img: 44,  title: 'var(--font-size-body)',  titleWeight: 'var(--font-weight-bold)', tagline: 'var(--font-size-caption-sm)' },

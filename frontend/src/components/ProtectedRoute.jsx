@@ -11,6 +11,7 @@ import { useAuth } from '../hooks/useAuth.js';
  *                  if omitted, any authenticated user is allowed
  *   redirectTo  — where to redirect when auth fails (default: '/login')
  */
+// Bảo vệ route yêu cầu đăng nhập và kiểm tra phân quyền (nếu có)
 export default function ProtectedRoute({
   children,
   requiredRole,

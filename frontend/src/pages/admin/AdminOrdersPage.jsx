@@ -6,21 +6,16 @@ import {
 import adminService from '../../services/adminService.js';
 import ProductPrice from '../../components/product/ProductPrice.jsx';
 import OrderStatusTimeline from '../../components/order/OrderStatusTimeline.jsx';
+import { ORDER_STATUS_META as STATUS_META } from '../../utils/orderStatus.js';
 
-const STATUS_META = {
-  PENDING:    { label: 'Chờ xác nhận',  color: 'status-pending' },
-  CONFIRMED:  { label: 'Đã xác nhận',   color: 'status-confirmed' },
-  PREPARING:  { label: 'Đang pha chế',  color: 'status-preparing' },
-  READY:      { label: 'Sẵn sàng lấy',  color: 'status-ready' },
-  COMPLETED:  { label: 'Hoàn thành',    color: 'status-completed' },
-  CANCELLED:  { label: 'Đã huỷ',        color: 'status-cancelled' },
-};
-
+// Trang quản lý đơn hàng: lọc, tìm kiếm, xem chi tiết và cập nhật trạng thái
 export default function AdminOrdersPage() {
+  // Đọc tham số ?id từ URL để tự động lọc theo mã đơn hàng nếu có
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const initialOrderId = searchParams.get('id');
 
+  // State danh sách đơn hàng, phân trang và bộ lọc tìm kiếm
   const [orders, setOrders] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -33,10 +28,11 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState(null);
   const [actionMsg, setActionMsg] = useState(null);
 
-  // Detail Modal State
+  // State modal chi tiết đơn hàng và ID đơn đang cập nhật trạng thái
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Gọi API lấy danh sách đơn hàng theo trang và bộ lọc
   const fetchOrders = async (currentPage = 1) => {
     setLoading(true);
     setError(null);
@@ -63,6 +59,7 @@ export default function AdminOrdersPage() {
     }
   };
 
+  // Tự động tải lại từ trang 1 khi từ khóa tìm kiếm hoặc trạng thái lọc thay đổi
   useEffect(() => {
     fetchOrders(1);
   }, [search, selectedStatus]);
@@ -73,6 +70,7 @@ export default function AdminOrdersPage() {
     }
   };
 
+  // Cập nhật trạng thái đơn hàng và đồng bộ lại modal chi tiết nếu đang mở
   const handleStatusChange = async (orderId, newStatus) => {
     setUpdatingId(orderId);
     setActionMsg(null);
@@ -118,7 +116,7 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      {/* Filter & Search Bar */}
+      {/* Thanh tìm kiếm và lọc theo trạng thái đơn hàng */}
       <div className="admin-filter-bar">
         <div className="search-input-wrap">
           <Search size={18} className="search-icon" />
@@ -218,7 +216,7 @@ export default function AdminOrdersPage() {
             </table>
           </div>
 
-          {/* Pagination Controls */}
+          {/* Điều khiển phân trang */}
           <div className="admin-pagination">
             <span className="pagination-info">
               Hiển thị {orders.length} trên tổng số {totalItems} đơn hàng
@@ -245,7 +243,7 @@ export default function AdminOrdersPage() {
         </>
       )}
 
-      {/* ORDER DETAIL MODAL */}
+      {/* Modal xem chi tiết đơn hàng và tiến trình trạng thái */}
       {selectedOrder && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-card modal-lg">

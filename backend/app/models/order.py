@@ -2,6 +2,7 @@ from django.db import models
 from app.models import User, Product
 
 
+# Các trạng thái vòng đời của đơn hàng
 class OrderStatus(models.TextChoices):
     PENDING = 'PENDING', 'PENDING'
     CONFIRMED = 'CONFIRMED', 'CONFIRMED'
@@ -11,6 +12,7 @@ class OrderStatus(models.TextChoices):
     CANCELLED = 'CANCELLED', 'CANCELLED'
 
 
+# Đơn hàng của khách hàng cùng thông tin tổng tiền và giao nhận
 class Order(models.Model):
     id = models.BigAutoField(primary_key=True)
     user = models.ForeignKey(
@@ -51,6 +53,7 @@ class Order(models.Model):
         return f"Order #{self.id} - {self.customer_name} ({self.status})"
 
 
+# Chi tiết từng sản phẩm trong đơn hàng (lưu snapshot tên & đơn giá tại thời điểm đặt)
 class OrderItem(models.Model):
     id = models.BigAutoField(primary_key=True)
     order = models.ForeignKey(

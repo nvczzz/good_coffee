@@ -7,11 +7,13 @@ import orderService from '../services/orderService.js';
 import paymentService from '../services/paymentService.js';
 import ProductPrice from '../components/product/ProductPrice';
 
+// Trang thanh toán: thu thập thông tin giao hàng, chọn phương thức thanh toán và tạo đơn hàng
 export default function CheckoutPage() {
   const { items, subtotal, discountAmount, finalTotal, appliedPromo, cartCount, clearCart } = useCart();
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
+  // State form thông tin người nhận, phương thức thanh toán và lỗi validate
   const [form, setForm] = useState({
     customer_name: user?.name || '',
     customer_phone: '',
@@ -23,7 +25,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
 
-  // Redirect unauthenticated users
+  // Chặn người dùng chưa đăng nhập truy cập trang thanh toán
   if (!isAuthenticated) {
     return (
       <div className="checkout-auth-wall">
@@ -35,6 +37,7 @@ export default function CheckoutPage() {
     );
   }
 
+  // Chuyển hướng về thực đơn nếu giỏ hàng đang trống
   if (cartCount === 0) {
     return (
       <div className="checkout-empty">
@@ -51,6 +54,7 @@ export default function CheckoutPage() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }));
   };
 
+  // Kiểm tra hợp lệ các trường thông tin giao hàng bắt buộc
   const validate = () => {
     const newErrors = {};
     if (!form.customer_name.trim()) newErrors.customer_name = 'Vui lòng nhập họ và tên.';
@@ -60,6 +64,7 @@ export default function CheckoutPage() {
     return newErrors;
   };
 
+  // Xử lý đặt hàng: tạo đơn hàng, khởi tạo bản ghi thanh toán, xóa giỏ và chuyển trang xác nhận
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiError(null);
@@ -128,7 +133,7 @@ export default function CheckoutPage() {
       </div>
 
       <div className="checkout-grid">
-        {/* LEFT: Delivery Info Form & Payment Method selection */}
+        {/* Cột trái: Form thông tin nhận hàng và chọn phương thức thanh toán */}
         <div className="checkout-form-section">
           <h2 className="section-title">
             <User size={20} /> Thông tin nhận hàng
@@ -288,7 +293,7 @@ export default function CheckoutPage() {
           </form>
         </div>
 
-        {/* RIGHT: Order Review */}
+        {/* Cột phải: Tóm tắt danh sách món và tổng tiền đơn hàng */}
         <div className="checkout-summary-section">
           <h2 className="section-title">
             <ShoppingBag size={20} /> Đơn hàng của bạn

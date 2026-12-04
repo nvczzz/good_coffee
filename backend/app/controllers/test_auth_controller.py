@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from app.auth.permissions import IsCustomerUser, IsAdminUser, IsOwnerOrAdmin
 
+# Endpoint kiểm thử chỉ cho phép vai trò CUSTOMER
 @api_view(['GET'])
 @permission_classes([IsCustomerUser])
 def customer_only_test(request):
@@ -12,6 +13,7 @@ def customer_only_test(request):
         "data": {"message": "Access granted to CUSTOMER"}
     })
 
+# Endpoint kiểm thử chỉ cho phép vai trò ADMIN
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def admin_only_test(request):
@@ -20,11 +22,13 @@ def admin_only_test(request):
         "data": {"message": "Access granted to ADMIN"}
     })
 
+# Đối tượng giả lập đơn hàng để kiểm tra quyền IsOwnerOrAdmin
 class DummyOrder:
     def __init__(self, order_id, user_id):
         self.id = order_id
         self.user_id = user_id
 
+# Endpoint kiểm thử phân quyền chủ sở hữu đơn hàng hoặc ADMIN
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def order_owner_test(request, order_id):

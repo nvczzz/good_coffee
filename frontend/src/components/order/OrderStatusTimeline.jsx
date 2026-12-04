@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, ClipboardCheck, Coffee, BellRing, PackageCheck, XCircle } from 'lucide-react';
 
+// Các bước tiến trình chuẩn của một đơn hàng
 const STEPS = [
   { key: 'PENDING', title: 'Chờ xác nhận', desc: 'Đơn hàng vừa được khởi tạo và chờ nhà hàng xác nhận', icon: Clock },
   { key: 'CONFIRMED', title: 'Đã xác nhận', desc: 'Đơn hàng đã được xác nhận & chờ pha chế', icon: ClipboardCheck },
@@ -11,6 +12,7 @@ const STEPS = [
 
 const STEP_ORDER = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED'];
 
+// Hiển thị thanh tiến trình trạng thái đơn hàng (hoặc thông báo nếu đã hủy)
 export default function OrderStatusTimeline({ status, updatedAt }) {
   if (status === 'CANCELLED') {
     return (

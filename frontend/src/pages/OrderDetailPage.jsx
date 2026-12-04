@@ -1,25 +1,18 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  Package, Clock, Phone, MapPin, MessageSquare, ArrowLeft, AlertCircle, User, RefreshCw, XCircle,
-  ClipboardCheck, Coffee, BellRing, PackageCheck, ShoppingBag
+  Package, Clock, Phone, MapPin, MessageSquare, ArrowLeft, AlertCircle, User, RefreshCw, XCircle, ShoppingBag
 } from 'lucide-react';
 import orderService from '../services/orderService.js';
 import ProductPrice from '../components/product/ProductPrice.jsx';
 import OrderStatusTimeline from '../components/order/OrderStatusTimeline.jsx';
 import PaymentCard from '../components/payment/PaymentCard.jsx';
+import { ORDER_STATUS_META as STATUS_META } from '../utils/orderStatus.js';
 
-const STATUS_META = {
-  PENDING:    { label: 'Chờ xác nhận',  color: 'status-pending',    Icon: Clock },
-  CONFIRMED:  { label: 'Đã xác nhận',   color: 'status-confirmed',  Icon: ClipboardCheck },
-  PREPARING:  { label: 'Đang pha chế',  color: 'status-preparing',  Icon: Coffee },
-  READY:      { label: 'Sẵn sàng phục vụ', color: 'status-ready',   Icon: BellRing },
-  COMPLETED:  { label: 'Hoàn thành',    color: 'status-completed',  Icon: PackageCheck },
-  CANCELLED:  { label: 'Đã huỷ',        color: 'status-cancelled',  Icon: XCircle },
-};
-
+// Trang chi tiết đơn hàng: hiển thị tiến trình trạng thái, thông tin giao, thanh toán và tự động cập nhật (polling)
 export default function OrderDetailPage() {
   const { id } = useParams();
+  // State chi tiết đơn hàng, trạng thái tải/làm mới, thông báo và ref bộ đếm polling
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -29,6 +22,7 @@ export default function OrderDetailPage() {
 
   const timerRef = useRef(null);
 
+  // Tải chi tiết đơn hàng (hỗ trợ chế độ im lặng khi polling hoặc làm mới)
   const fetchOrder = async (isSilent = false) => {
     if (!isSilent) setLoading(true);
     else setRefreshing(true);
@@ -49,6 +43,7 @@ export default function OrderDetailPage() {
     }
   };
 
+  // Tải đơn hàng khi ID thay đổi và dọn dẹp timer khi unmount
   useEffect(() => {
     fetchOrder();
 
@@ -57,7 +52,7 @@ export default function OrderDetailPage() {
     };
   }, [id]);
 
-  // Setup auto-polling (every 10s) if order is currently active
+  // Tự động polling mỗi 10 giây nếu đơn hàng đang ở trạng thái xử lý
   useEffect(() => {
     if (order && ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'].includes(order.status)) {
       timerRef.current = setInterval(() => {
@@ -72,6 +67,7 @@ export default function OrderDetailPage() {
     };
   }, [order?.status]);
 
+  // Xác nhận và gọi API hủy đơn hàng (chỉ khả dụng khi đang PENDING/CONFIRMED)
   const handleCancelOrder = async () => {
     if (!order) return;
     if (!window.confirm(`Bạn có chắc chắn muốn hủy Đơn hàng #${order.id} không?`)) return;
@@ -150,7 +146,7 @@ export default function OrderDetailPage() {
         </span>
       </div>
 
-      {/* Visual Status Progression Timeline */}
+      {/* Thanh tiến trình trực quan theo từng trạng thái đơn hàng */}
       <div className="order-detail-timeline-wrapper">
         <OrderStatusTimeline status={order.status} updatedAt={order.updated_at} />
       </div>
@@ -185,7 +181,7 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
-        {/* Payment Card Component */}
+        {/* Thẻ thanh toán hiển thị trạng thái và thao tác thanh toán */}
         <div className="order-detail-card">
           <PaymentCard orderId={order.id} onPaymentUpdate={() => fetchOrder(true)} />
         </div>

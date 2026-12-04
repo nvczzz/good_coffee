@@ -3,17 +3,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { User, Mail, Lock, Eye, EyeOff, UserPlus, AlertCircle, CheckCircle } from 'lucide-react';
 
+// Trang đăng ký tài khoản mới: validate thông tin, đánh giá độ mạnh mật khẩu và gọi API đăng ký
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { register, isAuthenticated, isLoading, error, clearError, user } = useAuth();
 
+  // State dữ liệu form đăng ký, hiển thị mật khẩu và lỗi cục bộ
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
 
-  // Redirect if already logged in
+  // Tự động chuyển hướng nếu người dùng đã đăng nhập
   useEffect(() => {
     if (isAuthenticated && user) {
       navigate(user.role === 'ADMIN' ? '/admin' : '/', { replace: true });
@@ -31,6 +33,7 @@ export default function RegisterPage() {
     if (error) clearError();
   }
 
+  // Kiểm tra hợp lệ họ tên, email, độ dài mật khẩu và mật khẩu xác nhận
   function validateForm() {
     const { name, email, password, confirmPassword } = form;
     if (!name.trim()) return 'Họ tên không được để trống.';
@@ -43,6 +46,7 @@ export default function RegisterPage() {
     return null;
   }
 
+  // Validate form và gửi yêu cầu tạo tài khoản mới
   async function handleSubmit(e) {
     e.preventDefault();
     setLocalError('');
@@ -65,7 +69,7 @@ export default function RegisterPage() {
 
   const displayError = localError || error?.message;
 
-  // Password strength indicator
+  // Tính toán mức độ mạnh của mật khẩu theo độ dài
   const pwLength = form.password.length;
   const pwStrength = pwLength === 0 ? null : pwLength < 8 ? 'weak' : pwLength < 12 ? 'ok' : 'strong';
   const strengthLabel = { weak: 'Yếu', ok: 'Trung bình', strong: 'Mạnh' };
@@ -91,7 +95,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {/* Form */}
+        {/* Form đăng ký tài khoản mới */}
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {/* Name */}
           <div className="auth-field">

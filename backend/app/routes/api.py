@@ -23,7 +23,6 @@ from app.controllers.cart_controller import get_cart, add_cart_item, cart_item_d
 from app.controllers.order_controller import (
     orders_root,
     create_order,
-    list_orders,
     get_order,
     cancel_order,
     list_promos,
@@ -43,12 +42,13 @@ from app.controllers.admin_controller import (
     admin_update_order_status,
 )
 
+# Định tuyến toàn bộ API REST (hỗ trợ cả có và không có dấu '/' ở cuối)
 urlpatterns = [
-    # Health check endpoints
+    # Kiểm tra trạng thái hoạt động của hệ thống
     path('health/', health_check, name='api_health_check_slash'),
     path('health', health_check, name='api_health_check'),
 
-    # Auth endpoints
+    # Xác thực, đăng ký, JWT, đổi/quên mật khẩu và Google OAuth
     path('auth/register/', register, name='api_auth_register_slash'),
     path('auth/register', register, name='api_auth_register'),
     path('auth/login/', login, name='api_auth_login_slash'),
@@ -76,7 +76,7 @@ urlpatterns = [
     path('auth/google/config/', google_config, name='api_auth_google_config_slash'),
     path('auth/google/config', google_config, name='api_auth_google_config'),
 
-    # Category endpoints
+    # Danh mục sản phẩm (công khai và quản trị)
     path('categories/', list_categories, name='api_categories_list_slash'),
     path('categories', list_categories, name='api_categories_list'),
     path('admin/categories/', create_category, name='api_admin_categories_create_slash'),
@@ -84,7 +84,7 @@ urlpatterns = [
     path('admin/categories/<int:category_id>/', admin_category_detail, name='api_admin_categories_detail_slash'),
     path('admin/categories/<int:category_id>', admin_category_detail, name='api_admin_categories_detail'),
 
-    # Product endpoints
+    # Sản phẩm, đánh giá, phản hồi đánh giá và quản trị sản phẩm
     path('products/', list_products, name='api_products_list_slash'),
     path('products', list_products, name='api_products_list'),
     path('products/<int:product_id>/', get_product, name='api_products_detail_slash'),
@@ -98,7 +98,7 @@ urlpatterns = [
     path('admin/products/<int:product_id>/', admin_product_detail, name='api_admin_products_detail_slash'),
     path('admin/products/<int:product_id>', admin_product_detail, name='api_admin_products_detail'),
 
-    # Cart endpoints
+    # Giỏ hàng của người dùng hiện tại
     path('cart/', get_cart, name='api_cart_get_slash'),
     path('cart', get_cart, name='api_cart_get'),
     path('cart/items/', add_cart_item, name='api_cart_items_add_slash'),
@@ -106,7 +106,7 @@ urlpatterns = [
     path('cart/items/<int:item_id>/', cart_item_detail, name='api_cart_items_detail_slash'),
     path('cart/items/<int:item_id>', cart_item_detail, name='api_cart_items_detail'),
 
-    # Customer Order endpoints
+    # Đơn hàng khách hàng và mã khuyến mãi
     path('orders/', orders_root, name='api_orders_root_slash'),
     path('orders', orders_root, name='api_orders_root'),
     path('orders/create/', create_order, name='api_orders_create_slash'),
@@ -122,7 +122,7 @@ urlpatterns = [
     path('promos/validate/', validate_promo, name='api_promos_validate_slash'),
     path('promos/validate', validate_promo, name='api_promos_validate'),
 
-    # Admin Management endpoints
+    # Thống kê và quản lý đơn hàng phía Admin
     path('admin/stats/', admin_stats, name='api_admin_stats_slash'),
     path('admin/stats', admin_stats, name='api_admin_stats'),
     path('admin/orders/', admin_list_orders, name='api_admin_orders_list_slash'),
@@ -132,7 +132,7 @@ urlpatterns = [
     path('admin/orders/<int:order_id>/status/', admin_update_order_status, name='api_admin_orders_status_slash'),
     path('admin/orders/<int:order_id>/status', admin_update_order_status, name='api_admin_orders_status'),
 
-    # Payment endpoints
+    # Tạo, xử lý thanh toán và nhận webhook từ cổng thanh toán
     path('payments/', create_payment, name='api_payments_create_slash'),
     path('payments', create_payment, name='api_payments_create'),
     path('payments/<int:payment_id>/', get_payment, name='api_payments_detail_slash'),
@@ -142,12 +142,12 @@ urlpatterns = [
     path('payments/webhook/', payment_webhook, name='api_payments_webhook_slash'),
     path('payments/webhook', payment_webhook, name='api_payments_webhook'),
 
-    # Authorization Test endpoints
+    # Endpoint kiểm thử phân quyền (chỉ dùng cho test/dev)
     path('test/customer-only/', customer_only_test, name='api_test_customer_only'),
     path('test/admin-only/', admin_only_test, name='api_test_admin_only'),
     path('test/order-owner/<int:order_id>/', order_owner_test, name='api_test_order_owner'),
 
-    # OpenAPI Schema & Interactive Swagger Documentation
+    # Tài liệu OpenAPI Schema & giao diện Swagger UI
     path('schema/', SpectacularAPIView.as_view(), name='schema'),
     path('docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
 ]

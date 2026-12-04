@@ -5,22 +5,17 @@ import {
 } from 'lucide-react';
 import adminService from '../../services/adminService.js';
 import ProductPrice from '../../components/product/ProductPrice.jsx';
+import { ORDER_STATUS_META as STATUS_META } from '../../utils/orderStatus.js';
 
-const STATUS_META = {
-  PENDING:    { label: 'Chờ xác nhận',  color: 'status-pending' },
-  CONFIRMED:  { label: 'Đã xác nhận',   color: 'status-confirmed' },
-  PREPARING:  { label: 'Đang pha chế',  color: 'status-preparing' },
-  READY:      { label: 'Sẵn sàng',      color: 'status-ready' },
-  COMPLETED:  { label: 'Hoàn thành',    color: 'status-completed' },
-  CANCELLED:  { label: 'Đã huỷ',        color: 'status-cancelled' },
-};
-
+// Trang tổng quan Admin: hiển thị thống kê doanh thu, số lượng đơn và đơn mới nhất
 export default function AdminOverviewPage() {
+  // State lưu số liệu thống kê, danh sách đơn gần đây và trạng thái tải
   const [stats, setStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Gọi song song API thống kê và 5 đơn hàng mới nhất
   const fetchOverviewData = async () => {
     setLoading(true);
     setError(null);
@@ -46,6 +41,7 @@ export default function AdminOverviewPage() {
     }
   };
 
+  // Tải dữ liệu tổng quan khi vào trang
   useEffect(() => {
     fetchOverviewData();
   }, []);
@@ -82,7 +78,7 @@ export default function AdminOverviewPage() {
         </button>
       </div>
 
-      {/* Metrics Cards Grid */}
+      {/* Lưới thẻ chỉ số kinh doanh chính */}
       <div className="admin-stats-grid">
         {/* Card 1: Revenue */}
         <div className="stat-card stat-card-revenue">
@@ -129,7 +125,7 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* Breakdown bar */}
+      {/* Thống kê phân bổ đơn hàng theo từng trạng thái */}
       <div className="admin-breakdown-card">
         <h3>Trạng thái đơn hàng hiện tại</h3>
         <div className="breakdown-pills">
@@ -151,7 +147,7 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* Recent Orders Section */}
+      {/* Bảng 5 đơn hàng mới nhất */}
       <div className="admin-section-card">
         <div className="section-card-header">
           <h2>Đơn hàng mới nhất</h2>

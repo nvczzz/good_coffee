@@ -6,6 +6,7 @@ import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
 
 const GOOGLE_GSI_SRC = 'https://accounts.google.com/gsi/client';
 
+// Nạp script Google Identity Services một lần duy nhất để hỗ trợ đăng nhập Google
 function loadGoogleIdentityScript() {
   if (typeof window === 'undefined') return Promise.reject(new Error('No window'));
   if (window.google?.accounts?.oauth2) return Promise.resolve();
@@ -32,11 +33,13 @@ function loadGoogleIdentityScript() {
   });
 }
 
+// Trang đăng nhập: hỗ trợ đăng nhập bằng Email/Mật khẩu và Google OAuth
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, loginWithGoogle, isAuthenticated, isLoading, error, clearError, user } = useAuth();
 
+  // State form đăng nhập, ghi nhớ đăng nhập và Google OAuth
   const [form, setForm] = useState({ email: '', password: '' });
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
@@ -45,7 +48,7 @@ export default function LoginPage() {
   const [googleClientId, setGoogleClientId] = useState(() => (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim());
   const [localError, setLocalError] = useState('');
 
-  // Redirect if already logged in
+  // Tự động chuyển hướng nếu người dùng đã đăng nhập
   useEffect(() => {
     if (isAuthenticated && user) {
       const from = location.state?.from?.pathname;
@@ -61,7 +64,7 @@ export default function LoginPage() {
     return () => clearError();
   }, [clearError]);
 
-  // Fetch public Google Client ID from backend if not set in Vite env, and preload GIS script
+  // Lấy Google Client ID từ backend (nếu chưa có ở env) và tải trước script GIS
   useEffect(() => {
     let active = true;
     if (!googleClientId) {
@@ -82,6 +85,7 @@ export default function LoginPage() {
     if (error) clearError();
   }
 
+  // Validate thông tin và gửi yêu cầu đăng nhập bằng email/mật khẩu
   async function handleSubmit(e) {
     e.preventDefault();
     setLocalError('');
@@ -101,6 +105,7 @@ export default function LoginPage() {
     }
   }
 
+  // Mở popup Google OAuth lấy access_token và đăng nhập vào hệ thống
   async function handleGoogleLogin() {
     if (error) clearError();
     setLocalError('');
@@ -181,7 +186,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Form */}
+        {/* Form đăng nhập bằng Email và Mật khẩu */}
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="auth-field">
             <label className="auth-field__label" htmlFor="login-email">

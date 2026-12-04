@@ -1,15 +1,18 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 
+# Vai trò người dùng trong hệ thống
 class RoleChoices(models.TextChoices):
     CUSTOMER = 'CUSTOMER', 'CUSTOMER'
     ADMIN = 'ADMIN', 'ADMIN'
 
+# Trạng thái tài khoản người dùng
 class StatusChoices(models.TextChoices):
     ACTIVE = 'ACTIVE', 'ACTIVE'
     INACTIVE = 'INACTIVE', 'INACTIVE'
     BLOCKED = 'BLOCKED', 'BLOCKED'
 
+# Manager tùy chỉnh để tạo user thường và superuser bằng email
 class UserManager(BaseUserManager):
     def create_user(self, email, name, password=None, role=RoleChoices.CUSTOMER, **extra_fields):
         if not email:
@@ -48,6 +51,7 @@ class UserManager(BaseUserManager):
         )
         return user
 
+# Model người dùng tùy chỉnh, dùng email làm định danh đăng nhập chính
 class User(AbstractBaseUser, PermissionsMixin):
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=255)
@@ -86,12 +90,14 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return f"{self.name} ({self.email}) [{self.role}]"
 
+    # Tự động bật quyền truy cập trang Admin nếu vai trò là ADMIN
     def save(self, *args, **kwargs):
         if self.role == RoleChoices.ADMIN:
             self.is_staff = True
         super().save(*args, **kwargs)
 
 
+# Lưu lịch sử đăng nhập thành công để theo dõi bảo mật tài khoản
 class LoginHistory(models.Model):
     """Records successful sign-in events for account security review."""
 

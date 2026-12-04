@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API đơn hàng và mã khuyến mãi
 export const orderService = {
   /**
    * Submit a new order to backend API
@@ -18,14 +19,6 @@ export const orderService = {
 
   /**
    * Fetch single order detail by ID
-   * @param {number|string} orderId
-   */
-  async getOrderById(orderId) {
-    return await api.get(`/orders/${orderId}`);
-  },
-
-  /**
-   * Alias for getOrderById — preferred in pages
    * @param {number|string} orderId
    */
   async getOrder(orderId) {

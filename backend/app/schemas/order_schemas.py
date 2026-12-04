@@ -1,7 +1,8 @@
 from rest_framework import serializers
-from app.models import Order, OrderItem, OrderStatus, Product, ProductStatus
+from app.models import Order, OrderItem, OrderStatus
 
 
+# Schema chi tiết từng món trong đơn hàng
 class OrderItemSerializer(serializers.ModelSerializer):
     product_id = serializers.IntegerField(source='product.id', read_only=True, allow_null=True)
 
@@ -11,6 +12,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'product_id', 'product_name', 'unit_price', 'quantity', 'subtotal', 'created_at']
 
 
+# Schema trả về thông tin đầy đủ của đơn hàng
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     user_id = serializers.IntegerField(source='user.id', read_only=True)
@@ -27,11 +29,13 @@ class OrderSerializer(serializers.ModelSerializer):
         ]
 
 
+# Schema từng món khi tạo đơn hàng trực tiếp
 class OrderCreateItemSerializer(serializers.Serializer):
     product_id = serializers.IntegerField(required=True)
     quantity = serializers.IntegerField(required=True, min_value=1)
 
 
+# Schema tạo đơn hàng mới, validate thông tin người nhận bắt buộc
 class OrderCreateSerializer(serializers.Serializer):
     customer_name = serializers.CharField(max_length=255, required=True)
     customer_phone = serializers.CharField(max_length=50, required=True)
@@ -59,5 +63,6 @@ class OrderCreateSerializer(serializers.Serializer):
         return address
 
 
+# Schema cập nhật trạng thái đơn hàng phía Admin
 class OrderStatusUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=OrderStatus.choices, required=True)

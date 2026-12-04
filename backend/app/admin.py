@@ -5,6 +5,7 @@ from app.models import (
 )
 
 
+# Cấu hình trang quản trị Django Admin cho toàn bộ model hệ thống
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     list_display = ('id', 'name', 'email', 'role', 'status', 'is_staff', 'created_at')
@@ -24,6 +25,7 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
+# Quản lý danh mục sản phẩm trên Admin
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'slug', 'status', 'created_at')
@@ -32,6 +34,7 @@ class CategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name',)}
 
 
+# Quản lý sản phẩm và tự động tạo slug từ tên
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'category', 'price', 'status', 'created_at')
@@ -40,11 +43,13 @@ class ProductAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name',)}
 
 
+# Hiển thị danh sách món trong giỏ hàng dạng bảng lồng nhau
 class CartItemInline(admin.TabularInline):
     model = CartItem
     extra = 0
 
 
+# Quản lý giỏ hàng kèm danh sách món inline
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
     list_display = ('id', 'user', 'created_at', 'updated_at')
@@ -52,12 +57,14 @@ class CartAdmin(admin.ModelAdmin):
     inlines = [CartItemInline]
 
 
+# Hiển thị chi tiết sản phẩm trong đơn hàng (chỉ đọc)
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
     readonly_fields = ('product_name', 'unit_price', 'quantity', 'subtotal')
 
 
+# Quản lý đơn hàng và lọc theo trạng thái/ngày tạo
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('id', 'customer_name', 'customer_phone', 'status', 'total_amount', 'created_at')
@@ -66,6 +73,7 @@ class OrderAdmin(admin.ModelAdmin):
     inlines = [OrderItemInline]
 
 
+# Quản lý giao dịch thanh toán của đơn hàng
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
     list_display = ('id', 'order', 'method', 'status', 'amount', 'transaction_reference', 'paid_at', 'created_at')

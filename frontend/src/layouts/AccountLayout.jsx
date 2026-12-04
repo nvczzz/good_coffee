@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import AccountSidebar from '../components/account/AccountSidebar.jsx';
 import AccountMobileNav from '../components/account/AccountMobileNav.jsx';
 
+// Layout dùng chung cho khu vực tài khoản cá nhân (gồm sidebar và nội dung trang con)
 export default function AccountLayout() {
   return (
     <div className="account-layout-container">

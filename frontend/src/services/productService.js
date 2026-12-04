@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API sản phẩm và đánh giá/bình luận
 export const productService = {
   /**
    * Fetch paginated list of products from backend

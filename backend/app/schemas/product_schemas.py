@@ -3,6 +3,7 @@ from rest_framework import serializers
 from app.models import Product, ProductStatus, ProductReview, ReviewReply, Category
 from app.schemas.category_schemas import CategorySerializer
 
+# Schema trả về thông tin sản phẩm kèm điểm đánh giá trung bình và tổng lượt đánh giá
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     category_id = serializers.IntegerField(source='category.id', read_only=True)
@@ -46,6 +47,7 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'slug', 'is_on_sale', 'average_rating', 'total_reviews', 'created_at', 'updated_at']
 
 
+# Schema tạo/cập nhật sản phẩm, kiểm tra danh mục tồn tại và giá gốc > giá bán
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):
     category_id = serializers.IntegerField(required=True)
     name = serializers.CharField(max_length=255, required=True)
@@ -99,6 +101,7 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
         ]
 
 
+# Schema hiển thị phản hồi của đánh giá sản phẩm
 class ReviewReplySerializer(serializers.ModelSerializer):
     class Meta:
         model = ReviewReply
@@ -113,6 +116,7 @@ class ReviewReplySerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+# Schema tạo phản hồi mới cho đánh giá
 class ReviewReplyCreateSerializer(serializers.Serializer):
     author_name = serializers.CharField(max_length=120, min_length=2, required=True)
     comment = serializers.CharField(max_length=2000, min_length=2, required=True)
@@ -130,6 +134,7 @@ class ReviewReplyCreateSerializer(serializers.Serializer):
         return cleaned
 
 
+# Schema hiển thị đánh giá sản phẩm kèm danh sách phản hồi
 class ProductReviewSerializer(serializers.ModelSerializer):
     replies = ReviewReplySerializer(many=True, read_only=True)
 
@@ -148,6 +153,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+# Schema gửi đánh giá mới cho sản phẩm (1-5 sao)
 class ProductReviewCreateSerializer(serializers.Serializer):
     reviewer_name = serializers.CharField(max_length=120, min_length=2, required=True)
     reviewer_phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default='')

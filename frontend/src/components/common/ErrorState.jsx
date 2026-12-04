@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
+// Hiển thị thông báo lỗi tải dữ liệu kèm nút thử lại
 export default function ErrorState({
   title = 'Không thể tải dữ liệu',
   message = 'Đã có lỗi xảy ra trong quá trình lấy thông tin từ hệ thống.',

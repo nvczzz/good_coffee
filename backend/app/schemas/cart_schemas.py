@@ -3,6 +3,7 @@ from app.models import Cart, CartItem, Product, ProductStatus
 from app.schemas.product_schemas import ProductSerializer
 
 
+# Schema hiển thị từng dòng sản phẩm trong giỏ hàng
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductSerializer(read_only=True)
     product_id = serializers.IntegerField(source='product.id', read_only=True)
@@ -14,6 +15,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'product_id', 'product', 'subtotal', 'created_at', 'updated_at']
 
 
+# Schema thêm sản phẩm vào giỏ, kiểm tra sản phẩm tồn tại và đang ACTIVE
 class CartItemCreateSerializer(serializers.Serializer):
     product_id = serializers.IntegerField(required=True)
     quantity = serializers.IntegerField(required=False, default=1, min_value=1)
@@ -29,10 +31,12 @@ class CartItemCreateSerializer(serializers.Serializer):
         return value
 
 
+# Schema cập nhật số lượng món trong giỏ (0 sẽ xóa món)
 class CartItemUpdateSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(required=True, min_value=0)
 
 
+# Schema giỏ hàng tổng hợp kèm tổng số lượng và tạm tính
 class CartSerializer(serializers.ModelSerializer):
     items = CartItemSerializer(many=True, read_only=True)
     total_items = serializers.SerializerMethodField()

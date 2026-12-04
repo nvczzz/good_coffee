@@ -3,6 +3,7 @@ from rest_framework import serializers
 from app.models import Payment, PaymentMethod, PaymentStatus
 
 
+# Schema trả về thông tin thanh toán kèm thời hạn chuyển khoản (20 phút)
 class PaymentSerializer(serializers.ModelSerializer):
     order_id = serializers.IntegerField(source='order.id', read_only=True)
     amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -34,6 +35,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'order_id', 'amount', 'status', 'paid_at', 'expires_at', 'created_at', 'updated_at']
 
 
+# Schema khởi tạo giao dịch thanh toán cho đơn hàng
 class PaymentCreateSerializer(serializers.Serializer):
     order_id = serializers.IntegerField(required=True)
     method = serializers.ChoiceField(
@@ -43,6 +45,7 @@ class PaymentCreateSerializer(serializers.Serializer):
     )
 
 
+# Schema xử lý kết quả thanh toán (PAY/FAIL/CANCEL)
 class PaymentProcessSerializer(serializers.Serializer):
     action = serializers.ChoiceField(
         choices=['PAY', 'FAIL', 'CANCEL'],
@@ -55,6 +58,7 @@ class PaymentProcessSerializer(serializers.Serializer):
     )
 
 
+# Schema dữ liệu webhook từ cổng thanh toán kèm chữ ký xác thực
 class PaymentWebhookSerializer(serializers.Serializer):
     payment_id = serializers.IntegerField(required=True)
     transaction_reference = serializers.CharField(required=True)

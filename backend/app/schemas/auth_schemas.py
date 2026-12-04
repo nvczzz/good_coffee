@@ -3,11 +3,13 @@ from rest_framework import serializers
 from app.models import User, RoleChoices, LoginHistory
 
 
+# Schema đăng ký tài khoản mới (luôn gán mặc định vai trò CUSTOMER)
 class RegisterSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, required=True)
     email = serializers.EmailField(max_length=255, required=True)
     password = serializers.CharField(max_length=128, min_length=8, write_only=True, required=True)
 
+    # Kiểm tra trùng email (chuẩn hóa chữ thường và bỏ khoảng trắng)
     def validate_email(self, value):
         email = value.strip().lower()
         if User.objects.filter(email=email).exists():
@@ -25,12 +27,14 @@ class RegisterSerializer(serializers.Serializer):
         return user
 
 
+# Schema dữ liệu đăng nhập bằng email/mật khẩu
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(required=True, write_only=True)
     remember_me = serializers.BooleanField(required=False, default=True)
 
 
+# Schema trả về thông tin hồ sơ người dùng (ẩn các trường nhạy cảm)
 class UserResponseSerializer(serializers.ModelSerializer):
     has_password = serializers.SerializerMethodField()
 
@@ -54,6 +58,7 @@ class UserResponseSerializer(serializers.ModelSerializer):
         return obj.has_usable_password()
 
 
+# Schema cập nhật thông tin cá nhân kèm kiểm tra định dạng SĐT và ảnh đại diện
 class ProfileUpdateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, min_length=2, required=False)
     phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
@@ -86,26 +91,31 @@ class ProfileUpdateSerializer(serializers.Serializer):
         return cleaned
 
 
+# Schema đổi mật khẩu cho người dùng đã đăng nhập
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(required=False, allow_blank=True, write_only=True, default='')
     new_password = serializers.CharField(max_length=128, min_length=8, write_only=True, required=True)
 
 
+# Schema yêu cầu gửi email đặt lại mật khẩu
 class ForgotPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
 
 
+# Schema đặt lại mật khẩu mới bằng uid và token xác thực
 class ResetPasswordSerializer(serializers.Serializer):
     uid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
     new_password = serializers.CharField(max_length=128, min_length=8, write_only=True, required=True)
 
 
+# Schema xác thực địa chỉ email qua uid và token
 class VerifyEmailSerializer(serializers.Serializer):
     uid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
 
 
+# Schema hiển thị lịch sử đăng nhập của tài khoản
 class LoginHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = LoginHistory

@@ -17,7 +17,37 @@ class CategoryStatus(models.TextChoices):
     INACTIVE = 'INACTIVE', 'INACTIVE'
 
 
-class Category(models.Model):
+class SluggedModelMixin:
+    """Mixin dùng chung cho Category & Product để tự sinh slug tiếng Việt duy nhất khi lưu."""
+    slug_prefix = 'item'
+
+    def save(self, *args, **kwargs):
+        model_cls = self.__class__
+        if self.pk:
+            orig = model_cls.objects.filter(pk=self.pk).values('name', 'slug').first()
+            if not orig or orig['name'] != self.name or not self.slug:
+                self.slug = self._generate_unique_slug()
+        elif not self.slug:
+            self.slug = self._generate_unique_slug()
+        super().save(*args, **kwargs)
+
+    def _generate_unique_slug(self):
+        model_cls = self.__class__
+        base_slug = vietnamese_slugify(self.name) or f"{self.slug_prefix}-{self.pk or 'new'}"
+        slug = base_slug
+        counter = 1
+        while True:
+            qs = model_cls.objects.filter(slug=slug)
+            if self.pk:
+                qs = qs.exclude(pk=self.pk)
+            if not qs.exists():
+                return slug
+            slug = f"{base_slug}-{counter}"
+            counter += 1
+
+
+class Category(SluggedModelMixin, models.Model):
+    slug_prefix = 'category'
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
@@ -44,30 +74,3 @@ class Category(models.Model):
 
     def __str__(self):
         return f"{self.name} [{self.status}]"
-
-    def save(self, *args, **kwargs):
-        if self.pk:
-            orig = Category.objects.filter(pk=self.pk).values('name', 'slug').first()
-            if not orig or orig['name'] != self.name or not self.slug:
-                self.slug = self._generate_unique_slug()
-        else:
-            if not self.slug:
-                self.slug = self._generate_unique_slug()
-        super().save(*args, **kwargs)
-
-    def _generate_unique_slug(self):
-        base_slug = vietnamese_slugify(self.name)
-        if not base_slug:
-            base_slug = f"category-{self.pk or 'new'}"
-        slug = base_slug
-        counter = 1
-        qs = Category.objects.filter(slug=slug)
-        if self.pk:
-            qs = qs.exclude(pk=self.pk)
-        while qs.exists():
-            slug = f"{base_slug}-{counter}"
-            counter += 1
-            qs = Category.objects.filter(slug=slug)
-            if self.pk:
-                qs = qs.exclude(pk=self.pk)
-        return slug

@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API giỏ hàng cho người dùng đã đăng nhập
 export const cartService = {
   /**
    * Fetch current user cart from backend REST API

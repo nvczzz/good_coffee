@@ -2,12 +2,14 @@ from django.db import models
 from app.models import Order
 
 
+# Phương thức thanh toán được hệ thống hỗ trợ
 class PaymentMethod(models.TextChoices):
     COD = 'COD', 'Thanh toán khi nhận hàng (COD)'
     BANK_TRANSFER = 'BANK_TRANSFER', 'Chuyển khoản Ngân hàng'
     ONLINE = 'ONLINE', 'Thanh toán Trực tuyến (Ví / Thẻ)'
 
 
+# Trạng thái giao dịch thanh toán
 class PaymentStatus(models.TextChoices):
     PENDING = 'PENDING', 'Chờ thanh toán'
     PROCESSING = 'PROCESSING', 'Đang xử lý'
@@ -17,6 +19,7 @@ class PaymentStatus(models.TextChoices):
     REFUNDED = 'REFUNDED', 'Đã hoàn tiền'
 
 
+# Giao dịch thanh toán gắn với đơn hàng và mã tham chiếu duy nhất
 class Payment(models.Model):
     id = models.BigAutoField(primary_key=True)
     order = models.ForeignKey(

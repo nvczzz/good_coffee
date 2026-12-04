@@ -1,31 +1,14 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import authService from '../services/authService.js';
-
-// ─── Token helpers ────────────────────────────────────────────────────────────
-
-const TOKEN_KEY = 'auth_token';
-const REFRESH_KEY = 'auth_refresh';
-
-function clearTokens() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(REFRESH_KEY);
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem(REFRESH_KEY);
-}
-
-function saveTokens({ access, refresh }, rememberMe = true) {
-  clearTokens();
-  const storage = rememberMe ? localStorage : sessionStorage;
-  storage.setItem(TOKEN_KEY, access);
-  if (refresh) storage.setItem(REFRESH_KEY, refresh);
-}
-
-function getStoredToken() {
-  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
-}
+import {
+  clearAllTokens as clearTokens,
+  saveTokens,
+  getStoredToken,
+} from '../services/api.js';
 
 // ─── State ────────────────────────────────────────────────────────────────────
 
+// Khởi tạo state mặc định cho xác thực người dùng
 const initialState = {
   user: null,        // { id, name, email, role, status, created_at }
   isLoading: true,   // true while checking stored token on mount

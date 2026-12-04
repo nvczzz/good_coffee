@@ -7,6 +7,7 @@ const CartContext = createContext(null);
 const LOCAL_STORAGE_KEY = 'cafe_cart';
 const PROMO_STORAGE_KEY = 'cafe_promo';
 
+// Tính số tiền giảm giá dựa trên mã khuyến mãi và tạm tính hiện tại
 function computePromoDiscount(promo, currentSubtotal) {
   if (!promo || currentSubtotal <= 0) return 0;
   const minSub = Number(promo.min_subtotal || 0);
@@ -20,6 +21,7 @@ function computePromoDiscount(promo, currentSubtotal) {
   return Math.min(Number(promo.value || promo.discount_amount || 0), currentSubtotal);
 }
 
+// Provider quản lý giỏ hàng (đồng bộ backend khi đã đăng nhập hoặc localStorage khi là khách)
 export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth();
   const [items, setItems] = useState([]);
@@ -68,9 +70,9 @@ export function CartProvider({ children }) {
       // First check if there are guest items in localStorage to merge
       const guestItems = getLocalItems();
       if (guestItems.length > 0) {
-        for (const gItem of guestItems) {
-          await cartService.addItem(gItem.product_id, gItem.quantity);
-        }
+        await Promise.all(
+          guestItems.map((gItem) => cartService.addItem(gItem.product_id, gItem.quantity))
+        );
         localStorage.removeItem(LOCAL_STORAGE_KEY);
       }
 
@@ -177,9 +179,7 @@ export function CartProvider({ children }) {
   // Clear cart
   const clearCart = async () => {
     if (isAuthenticated) {
-      for (const item of items) {
-        await cartService.removeItem(item.id);
-      }
+      await Promise.all(items.map((item) => cartService.removeItem(item.id)));
       setItems([]);
     } else {
       localStorage.removeItem(LOCAL_STORAGE_KEY);
@@ -195,6 +195,7 @@ export function CartProvider({ children }) {
   const discountAmount = computePromoDiscount(appliedPromo, subtotal);
   const finalTotal = Math.max(0, subtotal - discountAmount);
 
+  // Kiểm tra và áp dụng mã khuyến mãi qua API
   const applyPromo = async (rawCode) => {
     const code = (rawCode || '').trim();
     if (!code) {
@@ -216,6 +217,7 @@ export function CartProvider({ children }) {
     };
   };
 
+  // Xóa mã khuyến mãi đang áp dụng khỏi state và localStorage
   const removePromo = () => {
     setAppliedPromo(null);
     localStorage.removeItem(PROMO_STORAGE_KEY);
@@ -246,6 +248,7 @@ export function CartProvider({ children }) {
   );
 }
 
+// Hook truy cập nhanh state và các hàm thao tác giỏ hàng
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) {

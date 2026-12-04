@@ -4,6 +4,7 @@ import paymentService from '../../services/paymentService.js';
 import ProductPrice from '../product/ProductPrice.jsx';
 import vietqrImage from '../../assets/images/vietqr.png';
 
+// Thông tin hiển thị theo từng phương thức và trạng thái thanh toán
 const METHOD_LABELS = {
   COD: { title: 'Thanh toán khi nhận hàng (COD)', icon: Truck, desc: 'Thanh toán tiền mặt cho tài xế khi nhận hàng.' },
   BANK_TRANSFER: { title: 'Chuyển khoản Ngân hàng', icon: Landmark, desc: 'Chuyển khoản qua Ngân hàng / Quét mã QR.' },
@@ -19,6 +20,7 @@ const STATUS_BADGES = {
   REFUNDED: { label: 'Đã hoàn tiền', class: 'pay-badge-refunded' },
 };
 
+// Thẻ hiển thị và xử lý thanh toán của đơn hàng (QR chuyển khoản, cổng online hoặc COD)
 export default function PaymentCard({ orderId, onPaymentUpdate }) {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +39,7 @@ export default function PaymentCard({ orderId, onPaymentUpdate }) {
     }
   };
 
+  // Gọi API lấy danh sách giao dịch thanh toán của đơn hàng
   const fetchPayments = async () => {
     setLoading(true);
     try {
@@ -51,6 +54,7 @@ export default function PaymentCard({ orderId, onPaymentUpdate }) {
     }
   };
 
+  // Đếm ngược thời gian hết hạn chuyển khoản ngân hàng (tự cập nhật khi hết giờ)
   useEffect(() => {
     if (orderId) {
       fetchPayments();
@@ -59,6 +63,7 @@ export default function PaymentCard({ orderId, onPaymentUpdate }) {
 
   const activePayment = payments.length > 0 ? payments[0] : null;
 
+  // Đếm ngược thời gian hết hạn chuyển khoản ngân hàng (tự cập nhật khi hết giờ)
   useEffect(() => {
     if (
       !activePayment ||
@@ -95,6 +100,7 @@ export default function PaymentCard({ orderId, onPaymentUpdate }) {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
+  // Gửi yêu cầu mô phỏng/xác nhận thanh toán (PAY hoặc FAIL)
   const handleProcess = async (action) => {
     if (!activePayment) return;
     setProcessing(true);

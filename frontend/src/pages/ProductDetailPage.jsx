@@ -5,6 +5,7 @@ import productService from '../services/productService';
 import ProductPrice from '../components/product/ProductPrice';
 import ProductCard from '../components/product/ProductCard';
 import ProductReviewsSection from '../components/product/ProductReviewsSection';
+import { getProductImage } from '../utils/product.js';
 import Loading from '../components/common/Loading';
 import ErrorState from '../components/common/ErrorState';
 import { useCart } from '../hooks/useCart.js';
@@ -12,10 +13,12 @@ import { useCart } from '../hooks/useCart.js';
 const SUGAR_OPTIONS = ['Ít', 'Vừa', 'Nhiều'];
 const ICE_OPTIONS = ['Ít', 'Vừa', 'Nhiều'];
 
+// Trang chi tiết sản phẩm: hiển thị ảnh, tùy chọn size/đường/đá, đánh giá và sản phẩm liên quan
 export default function ProductDetailPage() {
   const { id } = useParams();
   const { addToCart } = useCart();
 
+  // State thông tin sản phẩm, tùy chọn pha chế, tab mô tả và tóm tắt đánh giá
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [quantity, setQuantity] = useState(1);
@@ -37,7 +40,7 @@ export default function ProductDetailPage() {
     }
   }, []);
 
-  // Fetch product detail & related items
+  // Tải chi tiết sản phẩm theo ID và danh sách sản phẩm liên quan cùng danh mục
   useEffect(() => {
     async function loadData() {
       setLoading(true);
@@ -83,6 +86,7 @@ export default function ProductDetailPage() {
     setQuantity((prev) => Math.min(99, prev + 1));
   };
 
+  // Thêm sản phẩm vào giỏ hàng và hiển thị thông báo tạm thời trong 3 giây
   const handleAddToCart = () => {
     if (product && !isInactive) {
       addToCart(product, quantity);
@@ -117,23 +121,7 @@ export default function ProductDetailPage() {
   const isInactive = product.status === 'INACTIVE';
   const categoryName = product.category?.name || 'Cà Phê';
 
-  const defaultImages = {
-    den: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80',
-    sua: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=1000&q=80',
-    espresso: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=1000&q=80',
-    muoi: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=1000&q=80',
-    default: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80',
-  };
-
-  const getHeroImg = () => {
-    if (product.image_url && !imageError) return product.image_url;
-    const name = (product.name || '').toLowerCase();
-    if (name.includes('muối')) return defaultImages.muoi;
-    if (name.includes('sữa')) return defaultImages.sua;
-    if (name.includes('đen')) return defaultImages.den;
-    if (name.includes('espresso') || name.includes('latte')) return defaultImages.espresso;
-    return defaultImages.default;
-  };
+  const heroImg = getProductImage(product, { skipImageUrl: imageError });
 
   const totalReviews = reviewSummary.total_reviews || 0;
   const ratingValue = totalReviews > 0 ? Number(reviewSummary.average_rating || 0).toFixed(1) : '0.0';
@@ -149,13 +137,13 @@ export default function ProductDetailPage() {
         <span className="breadcrumb-current">{product.name}</span>
       </div>
 
-      {/* Main 2-Column Product Detail Layout */}
+      {/* Bố cục 2 cột: ảnh sản phẩm bên trái và tùy chọn mua hàng bên phải */}
       <div className="product-detail-layout">
         {/* Left Column: Product Image & Gallery */}
         <div className="product-detail-image-column">
           <div className="product-detail-image-wrapper">
             <img
-              src={getHeroImg()}
+              src={heroImg}
               alt={product.name}
               className="product-detail-image"
               onError={() => setImageError(true)}
@@ -304,7 +292,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Information Tabs */}
+      {/* Các tab thông tin chi tiết, thành phần và cách phục vụ */}
       <div className="product-detail-extra-info">
         <div className="detail-tabs-header" style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: '0.75rem' }}>
           {[
@@ -358,7 +346,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Standalone Real-time Product Reviews Section */}
+      {/* Khu vực đánh giá và bình luận sản phẩm theo thời gian thực */}
       <ProductReviewsSection product={product} onSummaryChange={handleReviewSummaryChange} />
 
       {/* Related Products Section */}

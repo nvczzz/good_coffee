@@ -36,6 +36,7 @@ import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx';
 import AdminProductsPage from '../pages/admin/AdminProductsPage.jsx';
 import AdminOrdersPage from '../pages/admin/AdminOrdersPage.jsx';
 
+// Cấu hình toàn bộ route của ứng dụng, bọc trong AuthProvider và CartProvider
 export default function AppRouter() {
   return (
     <BrowserRouter>

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 
+// Layout chính của trang quản trị: kiểm tra quyền ADMIN, sidebar và nội dung
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

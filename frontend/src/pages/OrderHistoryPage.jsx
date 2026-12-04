@@ -5,14 +5,17 @@ import { useAuth } from '../hooks/useAuth.js';
 import orderService from '../services/orderService.js';
 import OrderCard from '../components/order/OrderCard.jsx';
 
+// Trang lịch sử đơn hàng của người dùng: lọc theo trạng thái và hủy đơn đang chờ
 export default function OrderHistoryPage() {
   const { isAuthenticated } = useAuth();
+  // State danh sách đơn hàng, tab trạng thái đang chọn và thông báo thao tác
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('ALL');
   const [actionMsg, setActionMsg] = useState(null);
 
+  // Gọi API lấy danh sách đơn hàng của tài khoản hiện tại
   const fetchOrders = async () => {
     setLoading(true);
     setError(null);
@@ -30,12 +33,14 @@ export default function OrderHistoryPage() {
     }
   };
 
+  // Tải danh sách đơn hàng khi người dùng đã đăng nhập
   useEffect(() => {
     if (isAuthenticated) {
       fetchOrders();
     }
   }, [isAuthenticated]);
 
+  // Xử lý hủy đơn hàng và tải lại danh sách mới nhất
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm(`Bạn có chắc chắn muốn hủy Đơn hàng #${orderId} không?`)) return;
     setActionMsg(null);
@@ -52,7 +57,7 @@ export default function OrderHistoryPage() {
     }
   };
 
-  // Filter orders based on active tab
+  // Lọc danh sách đơn hàng theo tab trạng thái đang chọn
   const filteredOrders = orders.filter((order) => {
     if (activeTab === 'PROCESSING') return ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'].includes(order.status);
     if (activeTab === 'COMPLETED') return order.status === 'COMPLETED';
@@ -98,7 +103,7 @@ export default function OrderHistoryPage() {
         </div>
       )}
 
-      {/* Filter Tabs */}
+      {/* Các tab lọc đơn hàng theo trạng thái */}
       <div className="order-history-tabs">
         <button
           type="button"

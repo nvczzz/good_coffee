@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../hooks/useAuth.js';
 import authService from '../services/authService.js';
 
+// Rút gọn chuỗi User-Agent thành tên trình duyệt dễ đọc
 function summarizeUserAgent(ua) {
   if (!ua) return 'Trình duyệt / Thiết bị không xác định';
   if (ua.includes('Edg/')) return 'Microsoft Edge';
@@ -26,10 +27,12 @@ function summarizeUserAgent(ua) {
   return ua.slice(0, 60);
 }
 
+// Trang bảo mật tài khoản: đổi/tạo mật khẩu và xem lịch sử đăng nhập gần đây
 export default function SecurityPage() {
   const { user, updateUser } = useAuth();
   const hasPassword = user?.has_password !== false;
 
+  // State form đổi/tạo mật khẩu và lịch sử đăng nhập
   const [isOpen, setIsOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -46,6 +49,7 @@ export default function SecurityPage() {
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
 
+  // Tải danh sách lịch sử đăng nhập gần đây khi mở trang
   useEffect(() => {
     let active = true;
     (async () => {
@@ -77,6 +81,7 @@ export default function SecurityPage() {
     resetForm();
   };
 
+  // Kiểm tra hợp lệ mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu
   const validate = () => {
     const errs = {};
     if (hasPassword && !currentPassword) {
@@ -101,6 +106,7 @@ export default function SecurityPage() {
     return Object.keys(errs).length === 0;
   };
 
+  // Gửi yêu cầu đổi hoặc tạo mật khẩu mới và cập nhật trạng thái user
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
@@ -183,7 +189,7 @@ export default function SecurityPage() {
         </div>
       )}
 
-      {/* Security Overview Card */}
+      {/* Thẻ quản lý mật khẩu tài khoản (đổi hoặc tạo mới cho tài khoản Google) */}
       <div className="account-card-panel">
         <div className="panel-header flex-between">
           <div>
@@ -346,7 +352,7 @@ export default function SecurityPage() {
         )}
       </div>
 
-      {/* Login History Card */}
+      {/* Thẻ hiển thị lịch sử đăng nhập gần đây */}
       <div className="account-card-panel" style={{ marginTop: '1.5rem' }}>
         <div className="panel-header">
           <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

@@ -8,6 +8,7 @@ from app.schemas import CategorySerializer, CategoryCreateUpdateSerializer
 from app.auth.permissions import IsAdminUser
 
 
+# Lấy danh sách danh mục (mặc định chỉ lấy ACTIVE, hoặc truyền ?status=ALL)
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def list_categories(request):
@@ -33,6 +34,7 @@ def list_categories(request):
     }, status=status.HTTP_200_OK)
 
 
+# Tạo danh mục sản phẩm mới (chỉ Admin)
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
 def create_category(request):
@@ -60,6 +62,7 @@ def create_category(request):
     }, status=status.HTTP_201_CREATED)
 
 
+# Cập nhật hoặc xóa danh mục (nếu đã có sản phẩm thì chuyển sang INACTIVE)
 @api_view(['PATCH', 'PUT', 'DELETE'])
 @permission_classes([IsAdminUser])
 def admin_category_detail(request, category_id):

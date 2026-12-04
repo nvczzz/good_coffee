@@ -2,15 +2,15 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Q, Sum
-from django.core.paginator import Paginator, EmptyPage
 
-from app.models import Product, Category, Order, OrderStatus, Payment, PaymentStatus
+from app.models import Product, Category, Order, OrderStatus
 from app.controllers.payment_controller import expire_overdue_bank_transfer_orders
+from app.controllers.utils import paginate_queryset
 from app.schemas import OrderSerializer, OrderStatusUpdateSerializer
 from app.auth.permissions import IsAdminUser
 
 
-# Allowed status transitions dictionary
+# Bảng quy tắc chuyển trạng thái đơn hàng hợp lệ (COMPLETED và CANCELLED là trạng thái cuối)
 ALLOWED_TRANSITIONS = {
     OrderStatus.PENDING: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
     OrderStatus.CONFIRMED: [OrderStatus.PREPARING, OrderStatus.CANCELLED],
@@ -21,6 +21,7 @@ ALLOWED_TRANSITIONS = {
 }
 
 
+# Thống kê tổng quan cho Admin (số lượng sản phẩm, danh mục, đơn hàng và doanh thu)
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def admin_stats(request):
@@ -38,7 +39,7 @@ def admin_stats(request):
     completed_orders = Order.objects.filter(status=OrderStatus.COMPLETED).count()
     cancelled_orders = Order.objects.filter(status=OrderStatus.CANCELLED).count()
 
-    # Revenue calculated from completed orders
+    # Chỉ tính doanh thu từ các đơn hàng đã hoàn thành
     revenue_agg = Order.objects.filter(status=OrderStatus.COMPLETED).aggregate(total=Sum('total_amount'))
     total_revenue = float(revenue_agg['total'] or 0)
 
@@ -58,6 +59,7 @@ def admin_stats(request):
     }, status=status.HTTP_200_OK)
 
 
+# Lấy danh sách đơn hàng toàn hệ thống có phân trang, lọc trạng thái và tìm kiếm
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def admin_list_orders(request):
@@ -67,20 +69,8 @@ def admin_list_orders(request):
     Params: page, limit, search, status
     """
     expire_overdue_bank_transfer_orders()
-    page_number = request.query_params.get('page', 1)
-    limit_number = request.query_params.get('limit', 20)
     search_query = request.query_params.get('search', None)
     status_filter = request.query_params.get('status', None)
-
-    try:
-        page = max(1, int(page_number))
-    except (ValueError, TypeError):
-        page = 1
-
-    try:
-        limit = min(100, max(1, int(limit_number)))
-    except (ValueError, TypeError):
-        limit = 20
 
     queryset = Order.objects.prefetch_related('items', 'payments').all().order_by('-created_at')
 
@@ -90,7 +80,7 @@ def admin_list_orders(request):
     if search_query:
         term = search_query.strip()
         if term:
-            # Check if search query is numeric (Order ID search)
+            # Nếu từ khóa là số thì tìm thêm theo mã đơn hàng
             if term.isdigit():
                 queryset = queryset.filter(
                     Q(id=int(term)) |
@@ -104,29 +94,13 @@ def admin_list_orders(request):
                     Q(customer_address__icontains=term)
                 )
 
-    paginator = Paginator(queryset, limit)
-    total_items = paginator.count
-    total_pages = paginator.num_pages
-
-    try:
-        orders_page = paginator.page(page)
-    except EmptyPage:
-        orders_page = []
-
-    serializer = OrderSerializer(orders_page, many=True)
-
     return Response({
         "success": True,
-        "data": {
-            "items": serializer.data,
-            "total": total_items,
-            "page": page,
-            "limit": limit,
-            "total_pages": total_pages
-        }
+        "data": paginate_queryset(request, queryset, OrderSerializer),
     }, status=status.HTTP_200_OK)
 
 
+# Xem chi tiết một đơn hàng cụ thể (chỉ Admin)
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def admin_get_order(request, order_id):
@@ -151,6 +125,7 @@ def admin_get_order(request, order_id):
     }, status=status.HTTP_200_OK)
 
 
+# Cập nhật trạng thái đơn hàng theo quy tắc chuyển trạng thái hợp lệ (chỉ Admin)
 @api_view(['PATCH'])
 @permission_classes([IsAdminUser])
 def admin_update_order_status(request, order_id):
@@ -182,7 +157,7 @@ def admin_update_order_status(request, order_id):
             }
         }, status=status.HTTP_404_NOT_FOUND)
 
-    # Check state transition rules
+    # Kiểm tra trạng thái mới có nằm trong danh sách chuyển đổi hợp lệ hay không
     current_status = order.status
     if current_status == new_status:
         return Response({

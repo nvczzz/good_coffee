@@ -18,6 +18,7 @@ load_dotenv(dotenv_path=env_path)
 
 
 
+# Cấu hình bảo mật cơ bản và danh sách host được phép truy cập
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production-cafe-ai')
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
@@ -25,13 +26,13 @@ ALLOWED_HOSTS = [
     h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,*').split(',') if h.strip()
 ]
 
-# Webhook Secret Configuration
+# Khóa bí mật xác thực webhook thanh toán
 PAYMENT_WEBHOOK_SECRET = os.getenv('PAYMENT_WEBHOOK_SECRET', 'cafe_ai_payment_webhook_secret_key_2026')
 
 # Google OAuth2 Client ID (public identifier used to verify Google tokens)
 GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
 
-# Frontend URL & Email configuration (for email verification & password reset)
+# Cấu hình URL Frontend và SMTP gửi email xác thực / đặt lại mật khẩu
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
 EMAIL_HOST = os.getenv('EMAIL_HOST', '').strip()
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
@@ -101,7 +102,7 @@ WSGI_APPLICATION = 'app.config.wsgi.application'
 
 AUTH_USER_MODEL = 'app.User'
 
-# MySQL database configuration with SQLite fallback
+# Tự động chọn MySQL nếu kết nối được, ngược lại fallback về SQLite cho môi trường dev
 DB_HOST = os.getenv('DATABASE_HOST', 'localhost')
 DB_PORT = os.getenv('DATABASE_PORT', '3306')
 DB_NAME = os.getenv('DATABASE_NAME', 'cafe_ordering_db')
@@ -149,6 +150,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# Cấu hình múi giờ Việt Nam và ngôn ngữ mặc định
 LANGUAGE_CODE = 'vi-vn'
 TIME_ZONE = 'Asia/Ho_Chi_Minh'
 USE_I18N = True
@@ -165,6 +167,7 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Thiết lập DRF: dùng JWT mặc định, yêu cầu đăng nhập và chuẩn hóa exception handler
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -180,6 +183,7 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
+# Cấu hình thời hạn Access/Refresh Token cho SimpleJWT
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
@@ -199,6 +203,7 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
+# Cấu hình CORS & CSRF cho phép frontend gọi API kèm cookie/credentials
 CORS_ALLOWED_ORIGINS = [
     o.strip() for o in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()
 ]

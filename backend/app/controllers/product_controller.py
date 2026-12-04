@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Avg, Count, F, Q
 from django.db.models.functions import Lower
-from django.core.paginator import Paginator, EmptyPage
+
+from app.controllers.utils import paginate_queryset
 
 from app.models import Product, ProductStatus, ProductReview, ReviewReply, OrderItem, OrderStatus
 from app.schemas import (
@@ -34,6 +35,7 @@ def _parse_decimal(val):
         return None
 
 
+# Lấy danh sách sản phẩm có phân trang, lọc đa tiêu chí (danh mục, giá, khuyến mãi, tìm kiếm) và sắp xếp
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def list_products(request):
@@ -44,8 +46,6 @@ def list_products(request):
       page, limit, search, category_id, status,
       min_price, max_price, is_bestseller, is_new, on_sale, sort
     """
-    page_number = request.query_params.get('page', 1)
-    limit_number = request.query_params.get('limit', 20)
     search_query = request.query_params.get('search', None)
     category_id = request.query_params.get('category_id', None)
     status_filter = request.query_params.get('status', None)
@@ -55,16 +55,6 @@ def list_products(request):
     only_new = _is_truthy(request.query_params.get('is_new'))
     only_on_sale = _is_truthy(request.query_params.get('on_sale'))
     sort_by = (request.query_params.get('sort') or 'default').strip().lower()
-
-    try:
-        page = max(1, int(page_number))
-    except (ValueError, TypeError):
-        page = 1
-
-    try:
-        limit = min(100, max(1, int(limit_number)))
-    except (ValueError, TypeError):
-        limit = 20
 
     queryset = Product.objects.select_related('category').annotate(
         average_rating=Avg('reviews__rating'),
@@ -126,29 +116,13 @@ def list_products(request):
     else:
         queryset = queryset.order_by('id')
 
-    paginator = Paginator(queryset, limit)
-    total_items = paginator.count
-    total_pages = paginator.num_pages
-
-    try:
-        products_page = paginator.page(page)
-    except EmptyPage:
-        products_page = []
-
-    serializer = ProductSerializer(products_page, many=True)
-
     return Response({
         "success": True,
-        "data": {
-            "items": serializer.data,
-            "total": total_items,
-            "page": page,
-            "limit": limit,
-            "total_pages": total_pages
-        }
+        "data": paginate_queryset(request, queryset, ProductSerializer),
     }, status=status.HTTP_200_OK)
 
 
+    # Lấy chi tiết một sản phẩm theo ID
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def get_product(request, product_id):
@@ -173,6 +147,7 @@ def get_product(request, product_id):
     }, status=status.HTTP_200_OK)
 
 
+# Tạo sản phẩm mới (chỉ Admin)
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
 def create_product(request):
@@ -201,6 +176,7 @@ def create_product(request):
     }, status=status.HTTP_201_CREATED)
 
 
+# Cập nhật thông tin hoặc ẩn (INACTIVE) sản phẩm (chỉ Admin)
 @api_view(['PATCH', 'PUT', 'DELETE'])
 @permission_classes([IsAdminUser])
 def admin_product_detail(request, product_id):
@@ -252,6 +228,7 @@ def admin_product_detail(request, product_id):
     }, status=status.HTTP_200_OK)
 
 
+# Tính tổng lượt đánh giá, điểm trung bình và phân bố theo từng mức sao (1-5)
 def _compute_review_summary(product):
     qs = ProductReview.objects.filter(product=product)
     agg = qs.aggregate(total=Count('id'), avg=Avg('rating'))
@@ -268,6 +245,7 @@ def _compute_review_summary(product):
     }
 
 
+# Xem danh sách hoặc gửi đánh giá mới cho sản phẩm (tự động gắn nhãn đã mua hàng nếu có đơn)
 @api_view(['GET', 'POST'])
 @permission_classes([AllowAny])
 def product_reviews(request, product_id):
@@ -359,6 +337,7 @@ def product_reviews(request, product_id):
     }, status=status.HTTP_201_CREATED)
 
 
+# Gửi phản hồi cho một đánh giá sản phẩm (đánh dấu is_staff_reply nếu là ADMIN)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def create_review_reply(request, product_id, review_id):

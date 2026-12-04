@@ -1,6 +1,7 @@
 import React from 'react';
 import { Coffee } from 'lucide-react';
 
+// Hiển thị trạng thái rỗng kèm nút hành động tùy chọn
 export default function EmptyState({
   title = 'Chưa có dữ liệu',
   message = 'Không tìm thấy sản phẩm nào khớp với tiêu chí tìm kiếm.',

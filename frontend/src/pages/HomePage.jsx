@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { Coffee, ArrowRight, Sparkles, Clock, Flame, Award, ChevronRight, Check, Heart } from 'lucide-react';
 import categoryService from '../services/categoryService';
 
+// Trang chủ: hiển thị Hero Banner, danh mục nổi bật, câu chuyện thương hiệu và CTA
 export default function HomePage() {
+  // State lưu danh sách danh mục đang hoạt động
   const [categories, setCategories] = useState([]);
 
+  // Tải danh mục sản phẩm khi vào trang chủ
   useEffect(() => {
     async function loadCategories() {
       try {
@@ -22,7 +25,7 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
-      {/* Hero Section (75–90vh) */}
+      {/* Phần Hero Banner giới thiệu thương hiệu và nút khám phá thực đơn */}
       <section className="hero-cinematic">
         <div className="hero-bg-image" />
         <div className="hero-backdrop-overlay" />
@@ -76,7 +79,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Khám Phá Hương Vị (3 Category Showcase Cards) */}
+      {/* Phần trưng bày 3 danh mục hương vị nổi bật */}
       <section className="home-section category-showcase-section">
         <div className="section-header-cinematic">
           <div>
@@ -168,7 +171,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Brand Story Editorial Section */}
+      {/* Phần câu chuyện thương hiệu và các điểm nổi bật */}
       <section id="story" className="brand-story-section">
         <div className="brand-story-grid">
           <div className="brand-story-image-wrap">
@@ -225,7 +228,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Final Call-to-action Banner */}
+      {/* Banner kêu gọi hành động cuối trang */}
       <section className="cta-banner-section">
         <div className="cta-banner-bg" />
         <div className="cta-banner-content">

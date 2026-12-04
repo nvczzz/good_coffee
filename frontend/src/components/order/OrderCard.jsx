@@ -1,17 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Clock, ArrowRight, XCircle, ClipboardCheck, Coffee, BellRing, PackageCheck } from 'lucide-react';
+import { Package, Clock, ArrowRight, XCircle } from 'lucide-react';
 import ProductPrice from '../product/ProductPrice.jsx';
+import { ORDER_STATUS_META as STATUS_META } from '../../utils/orderStatus.js';
 
-const STATUS_META = {
-  PENDING:    { label: 'Chờ xác nhận',  color: 'status-pending',    Icon: Clock },
-  CONFIRMED:  { label: 'Đã xác nhận',   color: 'status-confirmed',  Icon: ClipboardCheck },
-  PREPARING:  { label: 'Đang pha chế',  color: 'status-preparing',  Icon: Coffee },
-  READY:      { label: 'Sẵn sàng phục vụ', color: 'status-ready',   Icon: BellRing },
-  COMPLETED:  { label: 'Hoàn thành',    color: 'status-completed',  Icon: PackageCheck },
-  CANCELLED:  { label: 'Đã huỷ',        color: 'status-cancelled',  Icon: XCircle },
-};
-
+// Thẻ tóm tắt một đơn hàng trong danh sách lịch sử (cho phép hủy hoặc xem chi tiết)
 export default function OrderCard({ order, onCancelOrder }) {
   const meta = STATUS_META[order.status] || STATUS_META.PENDING;
   const StatusIcon = meta.Icon;

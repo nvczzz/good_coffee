@@ -11,6 +11,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from app.auth.permissions import IsAuthenticatedUser
+from app.controllers.utils import err, get_order_for_user, validate_or_400
 from app.models import Order, OrderStatus, Payment, PaymentMethod, PaymentStatus
 from app.schemas import (
     PaymentCreateSerializer,
@@ -43,6 +44,7 @@ def expire_overdue_bank_transfer_orders(user=None, order_id=None):
     if not overdue_order_ids:
         return 0
 
+    # Khóa bản ghi thanh toán trong transaction để tránh race condition khi bấm thanh toán nhiều lần
     with transaction.atomic():
         qs.update(status=PaymentStatus.CANCELLED, updated_at=timezone.now())
         Order.objects.filter(
@@ -51,6 +53,19 @@ def expire_overdue_bank_transfer_orders(user=None, order_id=None):
         ).update(status=OrderStatus.CANCELLED, updated_at=timezone.now())
 
     return len(overdue_order_ids)
+
+
+def _mark_payment_paid(payment, txn_ref):
+    """Đánh dấu giao dịch đã thanh toán và tự động chuyển đơn hàng PENDING -> CONFIRMED."""
+    payment.status = PaymentStatus.PAID
+    payment.paid_at = timezone.now()
+    payment.transaction_reference = txn_ref
+    payment.save()
+
+    order = payment.order
+    if order.status == OrderStatus.PENDING:
+        order.status = OrderStatus.CONFIRMED
+        order.save()
 
 
 def generate_webhook_signature(payment_id: int, amount: str, transaction_reference: str) -> str:
@@ -67,34 +82,16 @@ def create_payment(request):
     POST /api/payments
     Amount is automatically extracted from Order.total_amount (client amount is ignored).
     """
-    serializer = PaymentCreateSerializer(data=request.data)
-    if not serializer.is_valid():
-        errors = [f"{field}: {', '.join([str(e) for e in err_list])}" for field, err_list in serializer.errors.items()]
-        return Response({
-            "success": False,
-            "error": {
-                "code": "VALIDATION_ERROR",
-                "message": "; ".join(errors)
-            }
-        }, status=status.HTTP_400_BAD_REQUEST)
+    data, error_res = validate_or_400(PaymentCreateSerializer(data=request.data))
+    if error_res:
+        return error_res
 
-    order_id = serializer.validated_data['order_id']
-    method = serializer.validated_data['method']
+    order_id = data['order_id']
+    method = data['method']
 
-    # Fetch Order & verify ownership
-    try:
-        if getattr(request.user, 'role', None) == 'ADMIN':
-            order = Order.objects.get(id=order_id)
-        else:
-            order = Order.objects.get(id=order_id, user=request.user)
-    except Order.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
+    order, error_res = get_order_for_user(request.user, order_id)
+    if error_res:
+        return error_res
 
     if order.status == OrderStatus.CANCELLED:
         return Response({
@@ -105,6 +102,7 @@ def create_payment(request):
             }
         }, status=status.HTTP_400_BAD_REQUEST)
 
+    # Khóa bản ghi thanh toán trong transaction để tránh race condition khi bấm thanh toán nhiều lần
     with transaction.atomic():
         # Check if active payment already exists for this order
         existing_payment = Payment.objects.filter(order=order).exclude(status__in=[PaymentStatus.FAILED, PaymentStatus.CANCELLED]).first()
@@ -184,19 +182,9 @@ def get_order_payments(request, order_id):
     Get all payment attempts for a specific order (Ownership enforced).
     GET /api/orders/{order_id}/payments
     """
-    try:
-        if getattr(request.user, 'role', None) == 'ADMIN':
-            order = Order.objects.get(id=order_id)
-        else:
-            order = Order.objects.get(id=order_id, user=request.user)
-    except Order.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy đơn hàng."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
+    order, error_res = get_order_for_user(request.user, order_id, not_found_message="Không tìm thấy đơn hàng.")
+    if error_res:
+        return error_res
 
     expire_overdue_bank_transfer_orders(order_id=order.id)
     payments = Payment.objects.filter(order=order).order_by('-created_at')
@@ -213,69 +201,34 @@ def process_payment(request, payment_id):
     Process payment state transition (PAY, FAIL, CANCEL).
     POST /api/payments/{payment_id}/process
     """
-    serializer = PaymentProcessSerializer(data=request.data)
-    if not serializer.is_valid():
-        errors = [f"{field}: {', '.join([str(e) for e in err_list])}" for field, err_list in serializer.errors.items()]
-        return Response({
-            "success": False,
-            "error": {
-                "code": "VALIDATION_ERROR",
-                "message": "; ".join(errors)
-            }
-        }, status=status.HTTP_400_BAD_REQUEST)
+    data, error_res = validate_or_400(PaymentProcessSerializer(data=request.data))
+    if error_res:
+        return error_res
 
-    action = serializer.validated_data['action']
-    ref = serializer.validated_data.get('transaction_reference')
+    action = data['action']
+    ref = data.get('transaction_reference')
 
-    try:
-        payment = Payment.objects.select_related('order').select_for_update().get(id=payment_id)
-        if getattr(request.user, 'role', None) != 'ADMIN' and payment.order.user_id != request.user.id:
-            return Response({
-                "success": False,
-                "error": {
-                    "code": "NOT_FOUND",
-                    "message": "Không tìm thấy thông tin thanh toán hoặc bạn không có quyền truy cập."
-                }
-            }, status=status.HTTP_404_NOT_FOUND)
-    except Payment.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy thông tin thanh toán."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
-
+    # Khóa bản ghi thanh toán trong transaction để tránh race condition khi bấm thanh toán nhiều lần
     with transaction.atomic():
-        if (
-            payment.method == PaymentMethod.BANK_TRANSFER
-            and payment.status in [PaymentStatus.PENDING, PaymentStatus.PROCESSING]
-            and payment.created_at <= timezone.now() - timedelta(minutes=BANK_TRANSFER_TIMEOUT_MINUTES)
-        ):
-            payment.status = PaymentStatus.CANCELLED
-            payment.save(update_fields=['status', 'updated_at'])
-            if payment.order.status in [OrderStatus.PENDING, OrderStatus.CONFIRMED]:
-                payment.order.status = OrderStatus.CANCELLED
-                payment.order.save(update_fields=['status', 'updated_at'])
-            return Response({
-                "success": False,
-                "error": {
-                    "code": "PAYMENT_EXPIRED",
-                    "message": "Đã quá hạn 20 phút thanh toán chuyển khoản. Đơn hàng đã tự động hủy."
-                }
-            }, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            payment = Payment.objects.select_related('order').select_for_update().get(id=payment_id)
+            if getattr(request.user, 'role', None) != 'ADMIN' and payment.order.user_id != request.user.id:
+                return err("NOT_FOUND", "Không tìm thấy thông tin thanh toán hoặc bạn không có quyền truy cập.", status.HTTP_404_NOT_FOUND)
+        except Payment.DoesNotExist:
+            return err("NOT_FOUND", "Không tìm thấy thông tin thanh toán.", status.HTTP_404_NOT_FOUND)
+
+        # Tự hủy nếu đơn chuyển khoản ngân hàng đã quá hạn 20 phút
+        if expire_overdue_bank_transfer_orders(order_id=payment.order_id):
+            return err(
+                "PAYMENT_EXPIRED",
+                "Đã quá hạn 20 phút thanh toán chuyển khoản. Đơn hàng đã tự động hủy.",
+                status.HTTP_400_BAD_REQUEST,
+            )
 
         if payment.status == PaymentStatus.CANCELLED or payment.order.status == OrderStatus.CANCELLED:
-            return Response({
-                "success": False,
-                "error": {
-                    "code": "ORDER_CANCELLED",
-                    "message": "Thanh toán hoặc đơn hàng đã bị hủy."
-                }
-            }, status=status.HTTP_400_BAD_REQUEST)
+            return err("ORDER_CANCELLED", "Thanh toán hoặc đơn hàng đã bị hủy.", status.HTTP_400_BAD_REQUEST)
 
         if action == 'PAY':
-            # Idempotency check: if already paid, return clean response without error
             if payment.status == PaymentStatus.PAID:
                 return Response({
                     "success": True,
@@ -284,17 +237,7 @@ def process_payment(request, payment_id):
                 }, status=status.HTTP_200_OK)
 
             txn_ref = ref or f"TXN-{payment.id}-{uuid.uuid4().hex[:8].upper()}"
-
-            payment.status = PaymentStatus.PAID
-            payment.paid_at = timezone.now()
-            payment.transaction_reference = txn_ref
-            payment.save()
-
-            # Synchronize Order Status -> CONFIRMED if PENDING
-            order = payment.order
-            if order.status == OrderStatus.PENDING:
-                order.status = OrderStatus.CONFIRMED
-                order.save()
+            _mark_payment_paid(payment, txn_ref)
 
         elif action == 'FAIL':
             payment.status = PaymentStatus.FAILED
@@ -378,18 +321,10 @@ def payment_webhook(request):
         }, status=status.HTTP_200_OK)
 
     # 5. PROCESS GATEWAY RESULT ATOMICALLY
+    # Khóa bản ghi thanh toán trong transaction để tránh race condition khi bấm thanh toán nhiều lần
     with transaction.atomic():
         if gateway_status == 'SUCCESS':
-            payment.status = PaymentStatus.PAID
-            payment.paid_at = timezone.now()
-            payment.transaction_reference = txn_ref
-            payment.save()
-
-            # Update Order Status
-            order = payment.order
-            if order.status == OrderStatus.PENDING:
-                order.status = OrderStatus.CONFIRMED
-                order.save()
+            _mark_payment_paid(payment, txn_ref)
         else:
             payment.status = PaymentStatus.FAILED
             payment.save()

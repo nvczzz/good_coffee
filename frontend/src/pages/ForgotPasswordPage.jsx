@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import authService from '../services/authService.js';
 import { Mail, ArrowLeft, Send, AlertCircle, CheckCircle, ExternalLink } from 'lucide-react';
 
+// Trang quên mật khẩu: gửi yêu cầu nhận liên kết đặt lại mật khẩu qua email
 export default function ForgotPasswordPage() {
+  // State lưu email, trạng thái gửi và thông báo phản hồi
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [devPreviewUrl, setDevPreviewUrl] = useState('');
 
+  // Validate định dạng email và gọi API gửi yêu cầu đặt lại mật khẩu
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
@@ -84,6 +87,7 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
+        {/* Form nhập email để yêu cầu liên kết đặt lại mật khẩu */}
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="auth-field">
             <label className="auth-field__label" htmlFor="forgot-email">

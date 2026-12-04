@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API quản trị (thống kê, danh mục, sản phẩm, đơn hàng)
 export const adminService = {
   /**
    * Fetch overview stats (Total revenue, order counts, product counts)
@@ -51,10 +52,6 @@ export const adminService = {
    */
   async getOrders(params = { limit: 50 }) {
     return await api.get('/admin/orders', { params });
-  },
-
-  async getOrder(id) {
-    return await api.get(`/admin/orders/${id}`);
   },
 
   async updateOrderStatus(id, status) {

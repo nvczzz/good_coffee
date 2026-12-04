@@ -4,12 +4,14 @@ import authService from '../services/authService.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
 
+// Trang xác thực email: tự động đọc uid/token từ URL và gọi API xác nhận tài khoản
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const uid = searchParams.get('uid') || '';
   const token = searchParams.get('token') || '';
   const { isAuthenticated, updateUser } = useAuth();
 
+  // State trạng thái xác thực (loading | success | error) và thông báo hiển thị
   const hasParams = Boolean(uid && token);
   const [status, setStatus] = useState(hasParams ? 'loading' : 'error'); // loading | success | error
   const [message, setMessage] = useState(
@@ -18,6 +20,7 @@ export default function VerifyEmailPage() {
       : 'Liên kết xác thực email không hợp lệ hoặc bị thiếu thông tin.'
   );
 
+  // Tự động gọi API xác thực email khi có đủ uid và token trên URL
   useEffect(() => {
     if (!uid || !token) return undefined;
     let active = true;
@@ -57,6 +60,7 @@ export default function VerifyEmailPage() {
           <p className="auth-brand__subtitle">Good Coffee - Good Day</p>
         </div>
 
+        {/* Hiển thị kết quả xác thực theo trạng thái loading / success / error */}
         {status === 'loading' && (
           <div className="auth-success" role="status" style={{ justifyContent: 'center' }}>
             <span

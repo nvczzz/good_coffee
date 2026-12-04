@@ -1,5 +1,4 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from django.db import DatabaseError
@@ -14,11 +13,13 @@ from app.schemas import (
 from app.auth.permissions import IsAuthenticatedUser
 
 
+# Lấy hoặc tạo mới giỏ hàng gắn với người dùng hiện tại
 def _get_or_create_user_cart(user):
     cart, _ = Cart.objects.get_or_create(user=user)
     return cart
 
 
+# Lấy thông tin giỏ hàng hiện tại của người dùng đã đăng nhập
 @api_view(['GET'])
 @permission_classes([IsAuthenticatedUser])
 def get_cart(request):
@@ -34,6 +35,7 @@ def get_cart(request):
     }, status=status.HTTP_200_OK)
 
 
+# Thêm sản phẩm vào giỏ hoặc cộng dồn số lượng nếu đã có
 @api_view(['POST'])
 @permission_classes([IsAuthenticatedUser])
 def add_cart_item(request):
@@ -89,7 +91,7 @@ def add_cart_item(request):
         cart_item.quantity += add_quantity
         cart_item.save()
 
-    # Return updated full cart for client sync
+    # Trả về toàn bộ giỏ hàng mới nhất để đồng bộ giao diện client
     cart.refresh_from_db()
     return Response({
         "success": True,
@@ -100,6 +102,7 @@ def add_cart_item(request):
     }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
+# Cập nhật số lượng (0 để xóa) hoặc xóa hẳn một dòng sản phẩm khỏi giỏ hàng
 @api_view(['PATCH', 'PUT', 'DELETE'])
 @permission_classes([IsAuthenticatedUser])
 def cart_item_detail(request, item_id):
@@ -156,7 +159,7 @@ def cart_item_detail(request, item_id):
 
     new_quantity = serializer.validated_data['quantity']
 
-    # Guard: cap maximum quantity to prevent absurd values
+    # Giới hạn số lượng tối đa mỗi sản phẩm là 99 để tránh dữ liệu bất thường
     MAX_QUANTITY = 99
     if new_quantity > MAX_QUANTITY:
         return Response({

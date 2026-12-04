@@ -11,6 +11,7 @@ from app.models import Order, OrderItem, OrderStatus, Product, ProductStatus, Ca
 from app.controllers.payment_controller import expire_overdue_bank_transfer_orders
 from app.schemas import OrderSerializer, OrderCreateSerializer
 from app.auth.permissions import IsAuthenticatedUser
+from app.controllers.utils import get_order_for_user
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +73,7 @@ def _evaluate_promo_code(raw_code, subtotal):
 
 
 def _create_order_logic(request):
+    """Xử lý tạo đơn hàng: lấy giá thật từ DB (không tin giá client), áp dụng mã giảm giá và xóa giỏ hàng."""
     serializer = OrderCreateSerializer(data=request.data)
     if not serializer.is_valid():
         error_messages = []
@@ -118,6 +120,7 @@ def _create_order_logic(request):
 
     try:
         with transaction.atomic():
+            # Khóa sản phẩm & tính lại đơn giá từ database để tránh giả mạo giá từ phía client
             calculated_items = []
             calculated_subtotal = 0
 
@@ -237,35 +240,20 @@ def create_order(request):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticatedUser])
-def list_orders(request):
-    """
-    Get current user's order history.
-    GET /api/orders
-    """
-    return _list_orders_logic(request)
-
-
-@api_view(['GET'])
-@permission_classes([IsAuthenticatedUser])
 def get_order(request, order_id):
     """
     Get single order detail for current user (Ownership enforced).
     GET /api/orders/{order_id}
     """
+    # Kiểm tra đơn chuyển khoản quá hạn 20 phút trước khi trả chi tiết đơn hàng
     expire_overdue_bank_transfer_orders(order_id=order_id)
-    try:
-        if getattr(request.user, 'role', None) == 'ADMIN':
-            order = Order.objects.prefetch_related('items').get(id=order_id)
-        else:
-            order = Order.objects.prefetch_related('items').get(id=order_id, user=request.user)
-    except Order.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
+    order, error_res = get_order_for_user(
+        request.user,
+        order_id,
+        qs=Order.objects.prefetch_related('items'),
+    )
+    if error_res:
+        return error_res
 
     return Response({
         "success": True,
@@ -280,20 +268,11 @@ def cancel_order(request, order_id):
     Cancel an order (Customer can only cancel if in PENDING or CONFIRMED state).
     POST /api/orders/{order_id}/cancel
     """
-    try:
-        if getattr(request.user, 'role', None) == 'ADMIN':
-            order = Order.objects.get(id=order_id)
-        else:
-            order = Order.objects.get(id=order_id, user=request.user)
-    except Order.DoesNotExist:
-        return Response({
-            "success": False,
-            "error": {
-                "code": "NOT_FOUND",
-                "message": "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập."
-            }
-        }, status=status.HTTP_404_NOT_FOUND)
+    order, error_res = get_order_for_user(request.user, order_id)
+    if error_res:
+        return error_res
 
+    # Chỉ cho phép hủy khi đơn chưa bắt đầu pha chế (PENDING / CONFIRMED)
     if order.status not in [OrderStatus.PENDING, OrderStatus.CONFIRMED]:
         return Response({
             "success": False,

@@ -1,3 +1,4 @@
+// Service gọi API xác thực, quản lý tài khoản và bảo mật
 import api from './api.js';
 
 /**
@@ -45,6 +46,7 @@ export async function getCurrentUser() {
  * PATCH /api/auth/me
  */
 export async function updateProfile(payload = {}) {
+  // Chỉ gửi các trường được truyền vào để tránh ghi đè ngoài ý muốn
   const body = {};
   if (payload.name !== undefined) body.name = payload.name;
   if (payload.phone !== undefined) body.phone = payload.phone;

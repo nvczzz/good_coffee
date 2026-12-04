@@ -2,6 +2,7 @@ from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
 
+# Bộ xử lý ngoại lệ DRF tùy chỉnh để chuẩn hóa JSON lỗi trả về cho client
 def custom_exception_handler(exc, context):
     """
     Custom DRF exception handler ensuring standard error JSON structure:
@@ -23,7 +24,7 @@ def custom_exception_handler(exc, context):
             if 'detail' in response.data:
                 message = str(response.data['detail'])
             else:
-                # Format validation errors
+                # Gom lỗi validation theo từng trường thành chuỗi thông báo dễ đọc
                 error_messages = []
                 for field, errors in response.data.items():
                     if isinstance(errors, list):
@@ -44,7 +45,7 @@ def custom_exception_handler(exc, context):
             }
         }
     else:
-        # Unhandled server exceptions
+        # Bắt các lỗi hệ thống chưa được xử lý và trả về mã 500 chuẩn
         response = Response(
             {
                 "success": False,

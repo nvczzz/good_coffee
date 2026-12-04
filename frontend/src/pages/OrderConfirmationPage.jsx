@@ -4,22 +4,17 @@ import { CheckCircle, Package, Clock, Phone, MapPin, MessageSquare, ArrowRight, 
 import orderService from '../services/orderService.js';
 import ProductPrice from '../components/product/ProductPrice.jsx';
 import PaymentCard from '../components/payment/PaymentCard.jsx';
+import { ORDER_STATUS_META as STATUS_META } from '../utils/orderStatus.js';
 
-const STATUS_META = {
-  PENDING:    { label: 'Đã đặt hàng',   color: 'status-pending',    step: 1 },
-  CONFIRMED:  { label: 'Đã xác nhận',   color: 'status-confirmed',  step: 2 },
-  PREPARING:  { label: 'Đang chuẩn bị', color: 'status-preparing',  step: 3 },
-  READY:      { label: 'Sẵn sàng lấy',  color: 'status-ready',      step: 4 },
-  COMPLETED:  { label: 'Hoàn thành',    color: 'status-completed',  step: 5 },
-  CANCELLED:  { label: 'Đã huỷ',        color: 'status-cancelled',  step: 0 },
-};
-
+// Trang xác nhận đặt hàng thành công: hiển thị mã đơn, tiến trình trạng thái, thông tin giao và thanh toán
 export default function OrderConfirmationPage() {
   const { id } = useParams();
+  // State lưu chi tiết đơn hàng, trạng thái tải và lỗi
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Gọi API lấy thông tin chi tiết đơn hàng theo ID
   const fetchOrder = async () => {
     setLoading(true);
     const res = await orderService.getOrder(id);
@@ -31,6 +26,7 @@ export default function OrderConfirmationPage() {
     setLoading(false);
   };
 
+  // Tải lại thông tin đơn hàng khi ID trên URL thay đổi
   useEffect(() => {
     fetchOrder();
   }, [id]);
@@ -60,7 +56,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="order-confirm-page">
-      {/* Success Banner */}
+      {/* Banner thông báo đặt hàng thành công và thanh tiến trình đơn hàng */}
       <div className="order-confirm-banner">
         <div className="order-confirm-icon-wrap">
           <CheckCircle size={56} className="order-confirm-checkmark" />
@@ -129,7 +125,7 @@ export default function OrderConfirmationPage() {
           </div>
         </div>
 
-        {/* Payment details component */}
+        {/* Thẻ thanh toán hiển thị trạng thái hoặc mã QR / cổng thanh toán */}
         <div className="order-confirm-card">
           <PaymentCard orderId={order.id} onPaymentUpdate={fetchOrder} />
         </div>

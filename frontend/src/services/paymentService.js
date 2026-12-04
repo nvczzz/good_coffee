@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API tạo và xử lý thanh toán đơn hàng
 export const paymentService = {
   /**
    * Create or initialize a payment for an order
@@ -7,14 +8,6 @@ export const paymentService = {
    */
   async createPayment(data) {
     return await api.post('/payments', data);
-  },
-
-  /**
-   * Fetch payment details by payment ID
-   * @param {number|string} paymentId
-   */
-  async getPayment(paymentId) {
-    return await api.get(`/payments/${paymentId}`);
   },
 
   /**

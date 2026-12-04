@@ -1,5 +1,6 @@
 import api from './api.js';
 
+// Service gọi API lấy danh sách danh mục sản phẩm
 export const categoryService = {
   /**
    * Fetch active categories list from backend

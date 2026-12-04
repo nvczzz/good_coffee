@@ -13,6 +13,7 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+// Hiển thị ảnh đại diện người dùng hoặc chữ cái viết tắt nếu chưa có/lỗi ảnh
 export default function ProfileAvatar({ name, src = '', size = 'large', className = '' }) {
   const [imgError, setImgError] = useState(false);
   const initials = getInitials(name);

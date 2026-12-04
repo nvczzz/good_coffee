@@ -3,11 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import authService from '../services/authService.js';
 import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, KeyRound, ArrowLeft } from 'lucide-react';
 
+// Trang đặt lại mật khẩu: đọc uid và token từ URL để cập nhật mật khẩu mới
 export default function ResetPasswordPage() {
+  // Lấy uid và token xác thực từ query string trên URL
   const [searchParams] = useSearchParams();
   const uid = searchParams.get('uid') || '';
   const token = searchParams.get('token') || '';
 
+  // State mật khẩu mới, trạng thái ẩn/hiện và thông báo kết quả
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNew, setShowNew] = useState(false);
@@ -16,6 +19,7 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  // Kiểm tra token, mật khẩu mới và gửi yêu cầu đặt lại mật khẩu
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
@@ -72,6 +76,7 @@ export default function ResetPasswordPage() {
           </div>
         )}
 
+        {/* Hiển thị thông báo thành công hoặc form nhập mật khẩu mới */}
         {successMsg ? (
           <div className="auth-success" role="status">
             <CheckCircle size={16} />

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Coffee, MapPin, Phone, Mail, Clock, ShieldCheck, Heart } from 'lucide-react';
 
+// Chân trang hiển thị thông tin thương hiệu, liên kết nhanh và thông tin liên hệ
 export default function Footer() {
   return (
     <footer className="footer">

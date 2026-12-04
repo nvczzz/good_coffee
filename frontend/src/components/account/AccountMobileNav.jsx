@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { User, Package, Shield } from 'lucide-react';
 
+// Thanh điều hướng dạng tab ngang cho khu vực tài khoản trên màn hình nhỏ
 export default function AccountMobileNav() {
   return (
     <nav className="account-mobile-nav" aria-label="Điều hướng tài khoản di động">

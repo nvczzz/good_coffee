@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Star, X, CheckCircle, AlertCircle } from 'lucide-react';
+import { Star, CheckCircle } from 'lucide-react';
 import productService from '../../services/productService.js';
-import { getProductImage } from './ProductCard.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
+import ReviewModal from './ReviewModal.jsx';
 
 const RATING_LABELS = {
   1: 'Rất tệ',
@@ -41,6 +41,7 @@ function getInitials(name = '') {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+// Khu vực hiển thị tổng hợp đánh giá, danh sách bình luận lồng nhau và modal gửi đánh giá
 export default function ProductReviewsSection({ product, onSummaryChange }) {
   const { user } = useAuth();
 
@@ -73,6 +74,7 @@ export default function ProductReviewsSection({ product, onSummaryChange }) {
   const [replySubmitting, setReplySubmitting] = useState(false);
   const [replyError, setReplyError] = useState('');
 
+  // Tải danh sách đánh giá và thống kê sao từ API
   const loadReviews = useCallback(
     async ({ silent = false } = {}) => {
       if (!product?.id) return;
@@ -161,6 +163,7 @@ export default function ProductReviewsSection({ product, onSummaryChange }) {
     setIsModalOpen(true);
   };
 
+  // Gửi đánh giá mới cho sản phẩm và đồng bộ sang các tab khác
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     setFormError('');
@@ -210,6 +213,7 @@ export default function ProductReviewsSection({ product, onSummaryChange }) {
     setReplyingReviewId(reviewId);
   };
 
+  // Gửi phản hồi cho một đánh giá cụ thể
   const handleSubmitReply = async (e, reviewId) => {
     e.preventDefault();
     setReplyError('');
@@ -471,121 +475,28 @@ export default function ProductReviewsSection({ product, onSummaryChange }) {
       )}
 
       {/* Review Submission Modal */}
-      {isModalOpen && (
-        <div
-          className="review-modal-overlay"
-          onClick={() => setIsModalOpen(false)}
-          role="presentation"
-        >
-          <div
-            className="review-modal-card"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="review-modal-title"
-          >
-            <div className="review-modal-header">
-              <h3 id="review-modal-title" className="review-modal-title">
-                Đánh giá sản phẩm
-              </h3>
-              <button
-                type="button"
-                className="review-modal-close"
-                onClick={() => setIsModalOpen(false)}
-                aria-label="Đóng hộp thoại đánh giá"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="review-modal-product">
-              <img
-                src={getProductImage(product)}
-                alt={product.name}
-                className="review-modal-thumb"
-              />
-              <span className="review-modal-product-name">{product.name}</span>
-            </div>
-
-            <form onSubmit={handleSubmitReview} className="review-modal-form" noValidate>
-              <div className="review-star-picker-wrap">
-                <div className="review-star-picker" role="radiogroup" aria-label="Chọn số sao">
-                  {[1, 2, 3, 4, 5].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      role="radio"
-                      aria-checked={rating === st}
-                      aria-label={`${st} sao - ${RATING_LABELS[st]}`}
-                      className={`review-star-btn ${st <= activeStar ? 'is-lit' : ''}`}
-                      onMouseEnter={() => setHoverRating(st)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      onClick={() => setRating(st)}
-                    >
-                      <Star size={32} fill={st <= activeStar ? 'currentColor' : 'none'} />
-                    </button>
-                  ))}
-                </div>
-                <span className="review-star-caption">{RATING_LABELS[activeStar]}</span>
-              </div>
-
-              {formError && (
-                <div className="auth-error" role="alert" style={{ marginBottom: 0 }}>
-                  <AlertCircle size={16} />
-                  <span>{formError}</span>
-                </div>
-              )}
-
-              <div className="review-modal-grid-2">
-                <input
-                  type="text"
-                  className="review-modal-input"
-                  placeholder="Nhập họ và tên"
-                  aria-label="Họ và tên"
-                  value={reviewerName}
-                  onChange={(e) => setReviewerName(e.target.value)}
-                  disabled={submitting}
-                  required
-                />
-                <input
-                  type="tel"
-                  className="review-modal-input"
-                  placeholder="Nhập số điện thoại"
-                  aria-label="Số điện thoại"
-                  value={reviewerPhone}
-                  onChange={(e) => setReviewerPhone(e.target.value)}
-                  disabled={submitting}
-                />
-              </div>
-
-              <input
-                type="email"
-                className="review-modal-input"
-                placeholder="Nhập email (Không bắt buộc)"
-                aria-label="Email (không bắt buộc)"
-                value={reviewerEmail}
-                onChange={(e) => setReviewerEmail(e.target.value)}
-                disabled={submitting}
-              />
-
-              <textarea
-                className="review-modal-textarea"
-                rows={4}
-                placeholder="Nhập nội dung đánh giá (Vui lòng gõ tiếng Việt có dấu)..."
-                aria-label="Nội dung đánh giá"
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                disabled={submitting}
-                required
-              />
-
-              <button type="submit" className="review-modal-submit" disabled={submitting}>
-                {submitting ? 'Đang gửi...' : 'Gửi'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <ReviewModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        product={product}
+        ratingLabels={RATING_LABELS}
+        rating={rating}
+        setRating={setRating}
+        hoverRating={hoverRating}
+        setHoverRating={setHoverRating}
+        activeStar={activeStar}
+        formError={formError}
+        reviewerName={reviewerName}
+        setReviewerName={setReviewerName}
+        reviewerPhone={reviewerPhone}
+        setReviewerPhone={setReviewerPhone}
+        reviewerEmail={reviewerEmail}
+        setReviewerEmail={setReviewerEmail}
+        comment={comment}
+        setComment={setComment}
+        submitting={submitting}
+        onSubmit={handleSubmitReview}
+      />
     </section>
   );
 }

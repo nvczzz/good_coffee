@@ -1,13 +1,13 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
-const TOKEN_KEY = 'auth_token';
-const REFRESH_KEY = 'auth_refresh';
+export const TOKEN_KEY = 'auth_token';
+export const REFRESH_KEY = 'auth_refresh';
 
-function getStoredToken() {
+export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 }
 
-function getStoredRefreshToken() {
+export function getStoredRefreshToken() {
   return localStorage.getItem(REFRESH_KEY) || sessionStorage.getItem(REFRESH_KEY);
 }
 
@@ -17,15 +17,23 @@ function persistAccessToken(access, refresh) {
   if (refresh) storage.setItem(REFRESH_KEY, refresh);
 }
 
-function clearAllTokens() {
+export function clearAllTokens() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(REFRESH_KEY);
 }
 
+export function saveTokens({ access, refresh }, rememberMe = true) {
+  clearAllTokens();
+  const storage = rememberMe ? localStorage : sessionStorage;
+  storage.setItem(TOKEN_KEY, access);
+  if (refresh) storage.setItem(REFRESH_KEY, refresh);
+}
+
 let inFlightRefresh = null;
 
+// Tự động làm mới access token khi hết hạn (tránh nhiều request cùng gọi refresh)
 async function tryRefreshAccessToken() {
   if (inFlightRefresh) return inFlightRefresh;
 
@@ -88,6 +96,7 @@ export async function apiFetch(endpoint, options = {}, _retried = false) {
     const response = await fetch(url, config);
     const data = await response.json().catch(() => null);
 
+    // Nếu hết hạn 401 thì thử refresh token 1 lần rồi gọi lại request
     if (
       response.status === 401 &&
       !_retried &&
@@ -122,8 +131,32 @@ export async function apiFetch(endpoint, options = {}, _retried = false) {
   }
 }
 
+// Gắn query params vào URL cho các request GET (hỗ trợ cả api.get(url, { params }) lẫn api.get(url, params))
+function appendQueryParams(endpoint, params) {
+  if (!params || typeof params !== 'object') return endpoint;
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      searchParams.append(key, value);
+    }
+  });
+  const qs = searchParams.toString();
+  if (!qs) return endpoint;
+  return endpoint.includes('?') ? `${endpoint}&${qs}` : `${endpoint}?${qs}`;
+}
+
 export default {
-  get: (endpoint) => apiFetch(endpoint, { method: 'GET' }),
+  get: (endpoint, optionsOrParams) => {
+    const params =
+      optionsOrParams?.params ??
+      (optionsOrParams &&
+      typeof optionsOrParams === 'object' &&
+      !('headers' in optionsOrParams) &&
+      !('signal' in optionsOrParams)
+        ? optionsOrParams
+        : null);
+    return apiFetch(appendQueryParams(endpoint, params), { method: 'GET' });
+  },
   post: (endpoint, body) => apiFetch(endpoint, { method: 'POST', body: JSON.stringify(body) }),
   patch: (endpoint, body) => apiFetch(endpoint, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: (endpoint) => apiFetch(endpoint, { method: 'DELETE' }),
