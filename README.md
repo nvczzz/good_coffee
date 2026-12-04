@@ -140,9 +140,7 @@ MySQL
 ```text
 cafe-ai-project-config-v2/
 │
-├── .claude/                    # AI project configuration
 ├── .env.example                # Environment variable template
-├── CLAUDE.md                   # AI coding guidelines
 ├── PROJECT-STRUCTURE.md        # Detailed project structure
 ├── README.md                   # This file
 ├── CHANGELOG.md                # Version history
@@ -199,8 +197,8 @@ cafe-ai-project-config-v2/
 ### 1. Clone & Configure
 
 ```bash
-git clone https://github.com/your-org/cafe-ai-project-config-v2.git
-cd cafe-ai-project-config-v2
+git clone https://github.com/nvczzz/good_coffee
+cd good_coffee
 cp .env.example .env
 ```
 

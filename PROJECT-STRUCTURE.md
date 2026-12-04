@@ -1,67 +1,67 @@
-# PROJECT-STRUCTURE.md — Đặt hàng tại quán cà phê
+# PROJECT-STRUCTURE.md — Ứng dụng đặt hàng tại quán cà phê
 
-## 1. Project Overview
+## 1. Tổng quan dự án
 
-**Project:** Đặt hàng tại quán cà phê
+**Dự án:** Đặt hàng tại quán cà phê
 
-**Architecture:**
+**Kiến trúc:**
 
 ```text
-React Frontend
-       │
-       │ HTTP / HTTPS + JSON
-       ▼
+Giao diện React
+       |
+       | HTTP / HTTPS + JSON
+       v
 Django REST Framework API
-       │
-       │ SQL / ORM
-       ▼
-MySQL Database
+       |
+       | SQL / ORM
+       v
+Cơ sở dữ liệu MySQL
 ```
 
-**Main technologies:**
+**Công nghệ chính:**
 
 ```text
 Frontend
-→ React
+-> React
 
 Backend
-→ Django + Django REST Framework
+-> Django + Django REST Framework
 
-Database
-→ MySQL
+Cơ sở dữ liệu
+-> MySQL
 
-Version Control
-→ Git + GitHub
+Quản lý mã nguồn
+-> Git + GitHub
 ```
 
-**Main roles:**
+**Vai trò chính:**
 
 ```text
 CUSTOMER
 ADMIN
 ```
 
-The project is a mobile-first coffee ordering web application.
+Dự án là một ứng dụng web đặt đồ uống ưu tiên thiết kế cho thiết bị di động.
 
 ---
 
-# 2. Root Structure
+# 2. Cấu trúc thư mục gốc
 
-The root project should have the following structure:
+Dự án gốc nên có cấu trúc sau:
 
 ```text
 project/
-│
+|
 ├── .claude/
-│
+|
 ├── frontend/
-│
+|
 ├── backend/
-│
+|
 ├── database/
-│
+|
 ├── docs/
-│
+|
 ├── .env.example
 ├── .gitignore
 ├── CLAUDE.md
@@ -71,13 +71,13 @@ project/
 
 ---
 
-# 3. `.claude/` — AI Project Configuration
+# 3. `.claude/` — Cấu hình AI của dự án
 
-The `.claude` directory contains project-specific AI configuration, instructions, plans, references, rules, commands, hooks, and skills.
+Thư mục `.claude` chứa cấu hình, hướng dẫn, kế hoạch, tài liệu tham khảo, quy tắc, lệnh, hook và kỹ năng dành riêng cho AI.
 
 ```text
 .claude/
-│
+|
 ├── commands/
 ├── hooks/
 ├── plans/
@@ -86,9 +86,9 @@ The `.claude` directory contains project-specific AI configuration, instructions
 └── skills/
 ```
 
-The `.claude` directory is not application runtime code.
+`.claude` không phải mã nguồn chạy ứng dụng.
 
-It exists to help AI understand and work consistently with the project.
+Thư mục này giúp AI hiểu và làm việc nhất quán với dự án.
 
 ---
 
@@ -100,15 +100,15 @@ It exists to help AI understand and work consistently with the project.
     └── README.md
 ```
 
-Purpose:
+**Mục đích:**
 
-* Store manually invoked AI commands.
-* Commands are activated explicitly by the developer.
-* A command should perform a clearly defined workflow.
+- Lưu các lệnh AI được nhà phát triển gọi thủ công.
+- Lệnh chỉ được kích hoạt khi được yêu cầu rõ ràng.
+- Mỗi lệnh thực hiện một quy trình được xác định rõ.
 
-Commands must not contain application business logic.
+Lệnh không được chứa logic nghiệp vụ của ứng dụng.
 
-Example future commands:
+Ví dụ lệnh trong tương lai:
 
 ```text
 /create-feature
@@ -118,7 +118,7 @@ Example future commands:
 /review-code
 ```
 
-Do not create commands unless they provide a useful repeatable workflow.
+Chỉ tạo lệnh khi nó giúp thực hiện lại một quy trình hữu ích.
 
 ---
 
@@ -130,29 +130,29 @@ Do not create commands unless they provide a useful repeatable workflow.
     └── README.md
 ```
 
-Purpose:
+**Mục đích:**
 
-* Store automated AI/project workflows.
-* Hooks may be triggered by defined project events.
-* Hooks should automate repetitive checks or workflows.
+- Lưu quy trình AI hoặc quy trình dự án được tự động hóa.
+- Hook có thể chạy khi xảy ra các sự kiện đã định nghĩa.
+- Hook nên tự động hóa các kiểm tra hoặc quy trình lặp lại.
 
-Examples:
+Ví dụ thời điểm kích hoạt:
 
 ```text
-Before implementation
-After implementation
-After file modification
-Before testing
-After testing
+Trước khi triển khai
+Sau khi triển khai
+Sau khi sửa file
+Trước khi kiểm thử
+Sau khi kiểm thử
 ```
 
-Hooks must not bypass security or project rules.
+Hook không được bỏ qua quy tắc bảo mật hoặc quy tắc dự án.
 
 ---
 
 # 6. `.claude/plans/`
 
-Plans describe **what should be built and how it should be designed before implementation**.
+Thư mục plans mô tả **cần xây dựng gì và cần thiết kế như thế nào trước khi triển khai**.
 
 ```text
 .claude/
@@ -166,97 +166,91 @@ Plans describe **what should be built and how it should be designed before imple
 
 ## `requirements.md`
 
-Contains:
+Chứa:
 
-* Business requirements.
-* Functional requirements.
-* Non-functional requirements.
-* Customer requirements.
-* Admin requirements.
-* Feature scope.
-* Out-of-scope features.
+- Yêu cầu nghiệp vụ.
+- Yêu cầu chức năng.
+- Yêu cầu phi chức năng.
+- Yêu cầu của khách hàng.
+- Yêu cầu của quản trị viên.
+- Phạm vi tính năng.
+- Các tính năng nằm ngoài phạm vi.
 
-This file answers:
+Tệp trả lời câu hỏi:
 
 ```text
-WHAT are we building?
+CHÚNG TA ĐANG XÂY DỰNG GÌ?
 ```
 
 ---
 
 ## `architecture.md`
 
-Contains:
+Chứa:
 
-* System architecture.
-* Frontend architecture.
-* Backend architecture.
-* Database architecture.
-* Communication between layers.
-* Technology decisions.
-* Major architectural constraints.
+- Kiến trúc hệ thống.
+- Kiến trúc frontend.
+- Kiến trúc backend.
+- Kiến trúc cơ sở dữ liệu.
+- Cách các tầng giao tiếp.
+- Các quyết định công nghệ.
+- Các ràng buộc kiến trúc quan trọng.
 
-This file answers:
+Tệp trả lời câu hỏi:
 
 ```text
-HOW is the system organized?
+HỆ THỐNG ĐƯỢC TỔ CHỨC NHƯ THẾ NÀO?
 ```
 
 ---
 
 ## `authentication.md`
 
-Contains:
+Chứa:
 
-* Registration.
-* Login.
-* Logout.
-* Password handling.
-* Session/token strategy.
-* Authentication flow.
-* Protected resources.
+- Đăng ký.
+- Đăng nhập.
+- Đăng xuất.
+- Xử lý mật khẩu.
+- Chiến lược session hoặc token.
+- Luồng xác thực.
+- Các tài nguyên được bảo vệ.
 
-This file answers:
+Tệp trả lời câu hỏi:
 
 ```text
-HOW does the system know who the user is?
+HỆ THỐNG XÁC ĐỊNH NGƯỜI DÙNG NHƯ THẾ NÀO?
 ```
 
 ---
 
 ## `database.md`
 
-Contains:
+Chứa:
 
-* Database design.
-* Entities.
-* Relationships.
-* Primary keys.
-* Foreign keys.
-* Indexes.
-* Constraints.
-* Data lifecycle.
-* Migration strategy.
+- Thiết kế cơ sở dữ liệu.
+- Các thực thể.
+- Mối quan hệ.
+- Khóa chính.
+- Khóa ngoại.
+- Chỉ mục.
+- Ràng buộc.
+- Vòng đời dữ liệu.
+- Chiến lược migration.
 
-This file answers:
-
-```text
-HOW should persistent data be designed?
-```
-
-The actual SQL implementation belongs in:
+Tệp trả lời câu hỏi:
 
 ```text
-database/
+DỮ LIỆU CẦN LƯU TRỮ ĐƯỢC THIẾT KẾ NHƯ THẾ NÀO?
 ```
 
-not inside `.claude/plans/`.
+Phần triển khai SQL thực tế thuộc về thư mục `database/`, không thuộc `.claude/plans/`.
 
 ---
 
 # 7. `.claude/references/`
 
-References contain detailed technical and design information used while implementing the application.
+Thư mục references chứa thông tin kỹ thuật và thiết kế chi tiết dùng trong quá trình triển khai ứng dụng.
 
 ```text
 .claude/
@@ -270,20 +264,20 @@ References contain detailed technical and design information used while implemen
 
 ## `api-contract.md`
 
-Defines the communication contract between React and Python.
+Định nghĩa hợp đồng giao tiếp giữa React và backend Python.
 
-Contains:
+Chứa:
 
-* Endpoints.
-* HTTP methods.
-* Request structures.
-* Response structures.
-* Authentication requirements.
-* Authorization requirements.
-* Error responses.
-* HTTP status codes.
+- Endpoint.
+- HTTP method.
+- Cấu trúc request.
+- Cấu trúc response.
+- Yêu cầu xác thực.
+- Yêu cầu phân quyền.
+- Response lỗi.
+- HTTP status code.
 
-Example:
+Ví dụ:
 
 ```text
 GET /api/products
@@ -293,41 +287,33 @@ GET /api/orders
 GET /api/orders/:id
 ```
 
-The actual backend implementation belongs in:
-
-```text
-backend/
-```
+Phần triển khai backend thực tế thuộc về thư mục `backend/`.
 
 ---
 
 ## `ui-ux.md`
 
-Contains:
+Chứa:
 
-* Design system.
-* Layout rules.
-* Colors.
-* Typography.
-* Components.
-* Responsive behavior.
-* Customer flow.
-* Admin flow.
-* Loading states.
-* Empty states.
-* Error states.
+- Design system.
+- Quy tắc bố cục.
+- Màu sắc.
+- Typography.
+- Component.
+- Cách giao diện hoạt động trên các kích thước màn hình.
+- Luồng khách hàng.
+- Luồng quản trị viên.
+- Trạng thái đang tải.
+- Trạng thái rỗng.
+- Trạng thái lỗi.
 
-The actual React implementation belongs in:
-
-```text
-frontend/
-```
+Phần triển khai React thực tế thuộc về thư mục `frontend/`.
 
 ---
 
 # 8. `.claude/rules/`
 
-Rules define constraints that should consistently be followed during development.
+Thư mục rules định nghĩa các ràng buộc luôn cần tuân theo trong quá trình phát triển.
 
 ```text
 .claude/
@@ -342,62 +328,62 @@ Rules define constraints that should consistently be followed during development
 
 ## `authorization.md`
 
-Defines:
+Định nghĩa:
 
-* CUSTOMER permissions.
-* ADMIN permissions.
-* Protected resources.
-* Ownership rules.
-* Role checks.
-* Forbidden operations.
+- Quyền của CUSTOMER.
+- Quyền của ADMIN.
+- Tài nguyên được bảo vệ.
+- Quy tắc sở hữu.
+- Kiểm tra vai trò.
+- Các thao tác bị cấm.
 
-Example:
+Ví dụ:
 
 ```text
 CUSTOMER
     ↓
-Can access own orders
+Chỉ truy cập được đơn hàng của chính mình
 
 CUSTOMER
     ↓
-Cannot access admin API
+Không truy cập được API quản trị
 
 ADMIN
     ↓
-Can access authorized admin API
+Chỉ truy cập được API quản trị được phép
 ```
 
 ---
 
 ## `database.md`
 
-Defines rules for:
+Định nghĩa quy tắc về:
 
-* SQL.
-* ORM.
-* Transactions.
-* Foreign keys.
-* Data integrity.
-* Migrations.
-* Naming.
-* Indexing.
-* Sensitive data.
-* Destructive operations.
+- SQL.
+- ORM.
+- Transaction.
+- Khóa ngoại.
+- Tính toàn vẹn dữ liệu.
+- Migration.
+- Quy tắc đặt tên.
+- Chỉ mục.
+- Dữ liệu nhạy cảm.
+- Các thao tác có tính phá hủy.
 
 ---
 
 ## `testing.md`
 
-Defines:
+Định nghĩa các loại kiểm thử:
 
-* Unit testing.
-* API testing.
-* Integration testing.
-* Frontend testing.
-* Authentication testing.
-* Authorization testing.
-* Database testing.
-* End-to-end testing.
+- Unit testing.
+- API testing.
+- Integration testing.
+- Frontend testing.
+- Authentication testing.
+- Authorization testing.
+- Database testing.
+- End-to-end testing.
 
 ---
 
@@ -409,34 +395,34 @@ Defines:
     └── README.md
 ```
 
-Skills contain reusable AI capabilities or workflows for specific project tasks.
+Skills chứa các năng lực hoặc quy trình AI có thể tái sử dụng cho từng nhiệm vụ cụ thể.
 
-Examples:
+Ví dụ:
 
 ```text
-Frontend development
-Backend development
-Database development
-UI implementation
-API testing
-Code review
+Phát triển frontend
+Phát triển backend
+Phát triển cơ sở dữ liệu
+Triển khai giao diện
+Kiểm thử API
+Review code
 ```
 
-Skills should be reusable and focused.
+Skill nên có phạm vi rõ ràng và có thể tái sử dụng.
 
-Do not duplicate the entire project documentation inside every skill.
+Không sao chép toàn bộ tài liệu dự án vào mỗi skill.
 
 ---
 
-# 10. `frontend/` — React Application
+# 10. `frontend/` — Ứng dụng React
 
-The frontend contains everything related to the user interface and client-side interaction.
+Frontend chứa mọi thứ liên quan đến giao diện người dùng và tương tác phía máy khách.
 
-Recommended structure:
+## Cấu trúc đề xuất
 
 ```text
 frontend/
-│
+|
 ├── src/
 │   ├── assets/
 │   ├── components/
@@ -448,9 +434,9 @@ frontend/
 │   ├── types/
 │   ├── utils/
 │   └── router/
-│
+|
 ├── public/
-│
+|
 ├── package.json
 └── ...
 ```
@@ -459,7 +445,7 @@ frontend/
 
 # 11. `frontend/src/assets/`
 
-Contains static frontend assets:
+Chứa tài nguyên tĩnh của frontend:
 
 ```text
 images
@@ -468,7 +454,7 @@ fonts
 logos
 ```
 
-Example:
+Ví dụ:
 
 ```text
 assets/
@@ -477,15 +463,15 @@ assets/
 └── fonts/
 ```
 
-Do not store secrets or backend configuration here.
+Không lưu bí mật hoặc cấu hình backend trong thư mục này.
 
 ---
 
 # 12. `frontend/src/components/`
 
-Contains reusable UI components.
+Chứa các UI component có thể tái sử dụng.
 
-Examples:
+Ví dụ:
 
 ```text
 Navbar
@@ -501,17 +487,17 @@ Loading
 ErrorMessage
 ```
 
-Components should be reusable where practical.
+Component nên được tái sử dụng khi có thể.
 
-Avoid putting large business workflows into generic UI components.
+Tránh đưa các quy trình nghiệp vụ lớn vào component UI chung.
 
 ---
 
 # 13. `frontend/src/pages/`
 
-Contains application pages/screens.
+Chứa các trang hoặc màn hình của ứng dụng.
 
-Customer pages may include:
+Trang dành cho khách hàng có thể gồm:
 
 ```text
 Home
@@ -527,7 +513,7 @@ Login
 Register
 ```
 
-Admin pages may include:
+Trang dành cho quản trị viên có thể gồm:
 
 ```text
 AdminDashboard
@@ -537,15 +523,15 @@ AdminOrders
 AdminUsers
 ```
 
-Exact pages must follow the approved requirements.
+Trang thực tế phải tuân theo yêu cầu đã được phê duyệt.
 
 ---
 
 # 14. `frontend/src/layouts/`
 
-Contains reusable page layouts.
+Chứa các bố cục trang có thể tái sử dụng.
 
-Examples:
+Ví dụ:
 
 ```text
 CustomerLayout
@@ -553,15 +539,15 @@ AdminLayout
 AuthLayout
 ```
 
-Layouts are responsible for common page structure.
+Layout chịu trách nhiệm tạo cấu trúc chung của trang.
 
 ---
 
 # 15. `frontend/src/hooks/`
 
-Contains reusable React hooks.
+Chứa các React Hook có thể tái sử dụng.
 
-Examples:
+Ví dụ:
 
 ```text
 useAuth
@@ -571,15 +557,15 @@ useOrders
 useDebounce
 ```
 
-Hooks should contain reusable client-side behavior.
+Hook nên chứa hành vi phía máy khách có thể tái sử dụng.
 
 ---
 
 # 16. `frontend/src/services/`
 
-Contains communication with backend APIs.
+Chứa lớp giao tiếp với backend API.
 
-Example:
+Ví dụ:
 
 ```text
 services/
@@ -591,16 +577,16 @@ services/
 └── adminService.js
 ```
 
-The frontend communicates with Python through this layer.
+Frontend giao tiếp với Python thông qua lớp này.
 
-The frontend must never connect directly to MySQL.
+Frontend không được kết nối trực tiếp đến MySQL.
 
 ```text
-WRONG:
+SAI:
 
 React → MySQL
 
-CORRECT:
+ĐÚNG:
 
 React → Python API → MySQL
 ```
@@ -609,9 +595,9 @@ React → Python API → MySQL
 
 # 17. `frontend/src/store/`
 
-Contains global client-side state when a state-management solution is required.
+Chứa trạng thái toàn cục phía máy khách khi cần sử dụng thư viện quản lý state.
 
-Possible state:
+State có thể gồm:
 
 ```text
 Authentication
@@ -620,15 +606,15 @@ User
 UI state
 ```
 
-Do not put all application data into global state unnecessarily.
+Không nên đưa toàn bộ dữ liệu ứng dụng vào state toàn cục một cách không cần thiết.
 
 ---
 
 # 18. `frontend/src/types/`
 
-Contains frontend type definitions when the chosen React setup uses TypeScript or equivalent type modeling.
+Chứa định nghĩa kiểu dữ liệu của frontend khi React sử dụng TypeScript hoặc mô hình kiểu tương tự.
 
-Examples:
+Ví dụ:
 
 ```text
 User
@@ -641,15 +627,15 @@ OrderItem
 Payment
 ```
 
-Frontend types must remain consistent with the API contract.
+Kiểu dữ liệu frontend phải nhất quán với API contract.
 
 ---
 
 # 19. `frontend/src/utils/`
 
-Contains small reusable utility functions.
+Chứa các hàm tiện ích nhỏ có thể tái sử dụng.
 
-Examples:
+Ví dụ:
 
 ```text
 formatCurrency
@@ -658,26 +644,26 @@ validation helpers
 URL helpers
 ```
 
-Do not place major business logic here.
+Không đặt logic nghiệp vụ lớn tại đây.
 
 ---
 
 # 20. `frontend/src/router/`
 
-Contains frontend route configuration.
+Chứa cấu hình route của frontend.
 
-Example:
+Ví dụ:
 
 ```text
 /
- /menu
- /products/:id
- /cart
- /checkout
- /orders
- /orders/:id
- /login
- /register
+/menu
+/products/:id
+/cart
+/checkout
+/orders
+/orders/:id
+/login
+/register
 
 /admin
 /admin/products
@@ -686,30 +672,30 @@ Example:
 /admin/users
 ```
 
-Frontend route protection improves UX but is not the final authorization mechanism.
+Route protection giúp cải thiện UX nhưng không phải cơ chế phân quyền cuối cùng.
 
-Backend authorization remains authoritative.
+Phân quyền backend mới là cơ chế có thẩm quyền.
 
 ---
 
-# 21. `backend/` — Python REST API
+# 21. `backend/` — REST API bằng Python
 
-The backend contains:
+Backend chứa:
 
-* REST API.
-* Authentication.
-* Authorization.
-* Business logic.
-* Validation.
-* Database access.
-* Security.
-* Error handling.
+- REST API.
+- Xác thực.
+- Phân quyền.
+- Logic nghiệp vụ.
+- Validation.
+- Truy cập cơ sở dữ liệu.
+- Bảo mật.
+- Xử lý lỗi.
 
-Recommended structure:
+## Cấu trúc đề xuất
 
 ```text
 backend/
-│
+|
 ├── app/
 │   ├── routes/
 │   ├── controllers/
@@ -721,22 +707,22 @@ backend/
 │   ├── auth/
 │   ├── database/
 │   └── config/
-│
+|
 ├── tests/
-│
+|
 ├── requirements.txt
 └── ...
 ```
 
-The exact structure may be adapted to the selected Python framework.
+Cấu trúc có thể được điều chỉnh theo framework Python được chọn.
 
 ---
 
 # 22. `backend/app/routes/`
 
-Defines API routes/endpoints.
+Định nghĩa route và endpoint của API.
 
-Examples:
+Ví dụ:
 
 ```text
 auth routes
@@ -748,17 +734,17 @@ payment routes
 admin routes
 ```
 
-Routes should not contain large amounts of business logic.
+Route không nên chứa lượng lớn logic nghiệp vụ.
 
-They should delegate to appropriate services.
+Route cần gọi service phù hợp để xử lý.
 
 ---
 
 # 23. `backend/app/controllers/`
 
-Responsible for handling API requests and responses where this architectural layer is used.
+Chịu trách nhiệm xử lý API request và response trong kiến trúc có lớp controller.
 
-Typical flow:
+Luồng điển hình:
 
 ```text
 Request
@@ -772,15 +758,15 @@ Repository
 Database
 ```
 
-Controllers should remain relatively thin.
+Controller nên giữ mức mỏng và chỉ điều phối.
 
 ---
 
 # 24. `backend/app/services/`
 
-Contains business logic.
+Chứa logic nghiệp vụ.
 
-Examples:
+Ví dụ:
 
 ```text
 AuthService
@@ -791,15 +777,15 @@ PaymentService
 UserService
 ```
 
-Business rules should primarily live here rather than inside route handlers.
+Quy tắc nghiệp vụ chủ yếu nên nằm ở đây thay vì trong route handler.
 
 ---
 
 # 25. `backend/app/models/`
 
-Contains database models/entities when the selected backend architecture uses ORM models.
+Chứa model hoặc entity của cơ sở dữ liệu khi backend sử dụng ORM.
 
-Potential models:
+Các model có thể gồm:
 
 ```text
 User
@@ -813,15 +799,15 @@ OrderItem
 Payment
 ```
 
-Models must follow the approved database design.
+Model phải tuân theo thiết kế cơ sở dữ liệu đã được phê duyệt.
 
 ---
 
 # 26. `backend/app/schemas/`
 
-Contains request/response schemas.
+Chứa schema cho request và response.
 
-Examples:
+Ví dụ:
 
 ```text
 UserCreate
@@ -832,15 +818,15 @@ OrderCreate
 OrderResponse
 ```
 
-Schemas are responsible for validating and describing data entering or leaving the API.
+Schema có trách nhiệm validation và mô tả dữ liệu đi vào hoặc đi ra API.
 
 ---
 
 # 27. `backend/app/repositories/`
 
-Contains database access logic when the repository pattern is used.
+Chứa logic truy cập cơ sở dữ liệu khi sử dụng repository pattern.
 
-Examples:
+Ví dụ:
 
 ```text
 UserRepository
@@ -849,15 +835,15 @@ OrderRepository
 CartRepository
 ```
 
-Repositories should handle data access rather than UI/business concerns.
+Repository nên xử lý truy cập dữ liệu, không xử lý UI hoặc logic nghiệp vụ.
 
 ---
 
 # 28. `backend/app/middleware/`
 
-Contains cross-cutting backend middleware.
+Chứa middleware dùng chung cho backend.
 
-Examples:
+Ví dụ:
 
 ```text
 Authentication middleware
@@ -867,15 +853,15 @@ Request logging
 CORS
 ```
 
-Only add middleware that is required by the architecture.
+Chỉ thêm middleware thực sự cần thiết cho kiến trúc.
 
 ---
 
 # 29. `backend/app/auth/`
 
-Contains authentication and authorization implementation.
+Chứa phần triển khai xác thực và phân quyền.
 
-Potential responsibilities:
+Có thể gồm:
 
 ```text
 Password hashing
@@ -885,15 +871,15 @@ Role checking
 Permission checking
 ```
 
-Authentication secrets must come from environment configuration.
+Bí mật xác thực phải lấy từ cấu hình môi trường.
 
 ---
 
 # 30. `backend/app/database/`
 
-Contains backend database connection/configuration.
+Chứa cấu hình và kết nối cơ sở dữ liệu của backend.
 
-Potential contents:
+Có thể gồm:
 
 ```text
 connection
@@ -902,19 +888,19 @@ ORM configuration
 database initialization
 ```
 
-The backend connects to MySQL here.
+Backend kết nối với MySQL tại đây.
 
-React never connects to this layer directly.
+React không được kết nối trực tiếp tới lớp này.
 
 ---
 
 # 31. `backend/app/config/`
 
-Contains backend application configuration.
+Chứa cấu hình ứng dụng backend.
 
-Configuration should support environment variables.
+Cấu hình nên hỗ trợ biến môi trường.
 
-Examples:
+Ví dụ:
 
 ```text
 Database configuration
@@ -923,15 +909,15 @@ Authentication configuration
 CORS configuration
 ```
 
-Never hard-code production secrets.
+Không được mã hóa cứng bí mật môi trường production.
 
 ---
 
 # 32. `backend/tests/`
 
-Contains backend tests.
+Chứa test của backend.
 
-Recommended organization:
+Cấu trúc đề xuất:
 
 ```text
 tests/
@@ -943,19 +929,19 @@ tests/
 └── ...
 ```
 
-Tests should verify both successful and invalid scenarios.
+Test cần kiểm tra cả kịch bản thành công và kịch bản không hợp lệ.
 
 ---
 
 # 33. `database/` — MySQL
 
-The database directory contains the actual database implementation.
+Thư mục database chứa phần triển khai cơ sở dữ liệu thực tế.
 
-Recommended structure:
+Cấu trúc đề xuất:
 
 ```text
 database/
-│
+|
 ├── migrations/
 ├── seeds/
 ├── schema/
@@ -966,9 +952,9 @@ database/
 
 # 34. `database/migrations/`
 
-Contains database schema changes over time.
+Chứa các thay đổi schema của cơ sở dữ liệu theo thời gian.
 
-Example:
+Ví dụ:
 
 ```text
 001_create_users.sql
@@ -978,17 +964,17 @@ Example:
 005_create_order_items.sql
 ```
 
-Exact migration strategy depends on the selected backend/database tooling.
+Chiến lược migration phụ thuộc công cụ backend và cơ sở dữ liệu được chọn.
 
-Never casually delete historical migrations.
+Không được xóa migration cũ một cách tùy tiện.
 
 ---
 
 # 35. `database/seeds/`
 
-Contains development/test seed data.
+Chứa dữ liệu seed để phát triển hoặc kiểm thử.
 
-Examples:
+Ví dụ:
 
 ```text
 admin user
@@ -998,15 +984,15 @@ coffee products
 test orders
 ```
 
-Seed data must never contain real user passwords or production secrets.
+Dữ liệu seed không được chứa mật khẩu người dùng thật hoặc bí mật production.
 
 ---
 
 # 36. `database/schema/`
 
-Contains database schema definitions or generated schema documentation.
+Chứa định nghĩa schema cơ sở dữ liệu hoặc tài liệu schema được tạo ra.
 
-Possible files:
+Có thể gồm:
 
 ```text
 schema.sql
@@ -1014,38 +1000,38 @@ constraints.sql
 indexes.sql
 ```
 
-The exact organization depends on the selected migration system.
+Cách tổ chức phụ thuộc hệ thống migration được chọn.
 
-The database schema must remain consistent with:
+Schema cơ sở dữ liệu phải nhất quán với:
 
 ```text
 .claude/plans/database.md
 ```
 
-and the backend models.
+và các model của backend.
 
 ---
 
 # 37. `database/README.md`
 
-Documents:
+Tài liệu cần mô tả:
 
-* How to create the database.
-* How to run migrations.
-* How to seed data.
-* Required environment variables.
-* Development database setup.
-* Reset procedures.
+- Cách tạo cơ sở dữ liệu.
+- Cách chạy migration.
+- Cách seed dữ liệu.
+- Các biến môi trường bắt buộc.
+- Cách thiết lập cơ sở dữ liệu development.
+- Quy trình reset.
 
-Destructive operations must be clearly documented.
+Các thao tác phá hủy phải được ghi chú rõ ràng.
 
 ---
 
 # 38. `docs/`
 
-Contains general project documentation that is useful for developers but is not part of the `.claude` AI configuration.
+Chứa tài liệu dự án chung dành cho nhà phát triển, không thuộc cấu hình AI `.claude`.
 
-Examples:
+Ví dụ:
 
 ```text
 docs/
@@ -1056,19 +1042,18 @@ docs/
 └── troubleshooting.md
 ```
 
-Do not duplicate `.claude` documentation unnecessarily.
+Không sao chép tài liệu `.claude` một cách không cần thiết.
 
-Use `.claude/` for AI/project instructions.
-
-Use `docs/` for human-facing project documentation.
+- Dùng `.claude/` cho hướng dẫn AI và quy tắc dự án.
+- Dùng `docs/` cho tài liệu dành cho con người.
 
 ---
 
 # 39. `.env.example`
 
-Contains placeholder environment variables.
+Chứa các biến môi trường dưới dạng placeholder.
 
-Example:
+Ví dụ:
 
 ```text
 DATABASE_HOST=
@@ -1082,15 +1067,15 @@ SECRET_KEY=
 API_BASE_URL=
 ```
 
-Never put real credentials in this file.
+Không đặt thông tin đăng nhập thật trong file này.
 
-Real `.env` files must not be committed.
+Các file `.env` thực tế không được commit.
 
 ---
 
 # 40. `.gitignore`
 
-Must ignore files such as:
+Phải bỏ qua các file như:
 
 ```text
 .env
@@ -1106,57 +1091,57 @@ IDE temporary files
 OS temporary files
 ```
 
-The exact `.gitignore` depends on the selected tools.
+`.gitignore` cụ thể phụ thuộc công cụ được chọn.
 
 ---
 
 # 41. `README.md`
 
-The root README should explain:
+README ở thư mục gốc nên giải thích:
 
 ```text
-Project overview
-Features
-Technology stack
-Project structure
-Installation
-Development setup
-Environment variables
-Running frontend
-Running backend
-Running database
-Testing
-Deployment
+Tổng quan dự án
+Tính năng
+Công nghệ
+Cấu trúc dự án
+Cài đặt
+Thiết lập development
+Biến môi trường
+Chạy frontend
+Chạy backend
+Chạy cơ sở dữ liệu
+Kiểm thử
+Triển khai
 ```
 
-The README should be understandable to a developer joining the project.
+README phải dễ hiểu với nhà phát triển mới tham gia dự án.
 
 ---
 
 # 42. `CLAUDE.md`
 
-`CLAUDE.md` is the primary AI instruction file.
+`CLAUDE.md` là file hướng dẫn AI chính.
 
-It defines:
+File này định nghĩa:
 
-* Project identity.
-* Architecture.
-* Business rules.
-* Security rules.
-* Database rules.
-* API rules.
-* UI/UX rules.
-* Testing rules.
-* Development workflow.
-* Definition of Done.
+- Danh tính dự án.
+- Kiến trúc.
+- Quy tắc nghiệp vụ.
+- Quy tắc bảo mật.
+- Quy tắc cơ sở dữ liệu.
+- Quy tắc API.
+- Quy tắc UI/UX.
+- Quy tắc kiểm thử.
+- Quy trình phát triển.
+- Định nghĩa “hoàn thành”.
 
-AI must read and follow `CLAUDE.md` before making significant project changes.
+AI phải đọc và tuân thủ `CLAUDE.md` trước khi thay đổi dự án có ý nghĩa.
 
 ---
 
-# 43. Dependency Direction
+# 43. Hướng phụ thuộc
 
-The application should follow:
+Ứng dụng nên tuân theo hướng sau:
 
 ```text
 ┌─────────────────────┐
@@ -1179,22 +1164,22 @@ The application should follow:
 └─────────────────────┘
 ```
 
-Never:
+Không được:
 
 ```text
 React → MySQL
 ```
 
-Never expose MySQL credentials to the browser.
+Không được gửi thông tin đăng nhập MySQL cho trình duyệt.
 
 ---
 
-# 44. Main Data Flow
+# 44. Luồng dữ liệu chính
 
-## Customer browsing products
+## Khách hàng xem sản phẩm
 
 ```text
-Customer
+Khách hàng
    ↓
 React
    ↓
@@ -1202,9 +1187,9 @@ GET /api/products
    ↓
 Python Backend
    ↓
-Product Service
+Dịch vụ sản phẩm
    ↓
-Product Repository
+Dịch vụ truy cập sản phẩm
    ↓
 MySQL
    ↓
@@ -1212,114 +1197,114 @@ Python Backend
    ↓
 React
    ↓
-Display products
+Hiển thị sản phẩm
 ```
 
 ---
 
-# 45. Main Order Flow
+# 45. Luồng đặt hàng chính
 
 ```text
-Customer
+Khách hàng
    ↓
 React
    ↓
-Cart
+Giỏ hàng
    ↓
-Checkout
+Thanh toán
    ↓
 POST /api/orders
    ↓
 Python Backend
    ↓
-Validate request
+Kiểm tra request
    ↓
-Verify customer
+Xác minh khách hàng
    ↓
-Read products from MySQL
+Đọc sản phẩm từ MySQL
    ↓
-Verify prices
+Kiểm tra giá
    ↓
-Calculate total
+Tính tổng tiền
    ↓
-Create order
+Tạo đơn hàng
    ↓
-Create order items
+Tạo chi tiết đơn hàng
    ↓
-Create/update payment state
+Tạo hoặc cập nhật trạng thái thanh toán
    ↓
-Commit transaction
+Hoàn tất transaction
    ↓
-Return order
+Trả về đơn hàng
    ↓
 React
    ↓
-Order confirmation
+Xác nhận đơn hàng
 ```
 
 ---
 
-# 46. Admin Flow
+# 46. Luồng quản trị viên
 
 ```text
 ADMIN
    ↓
-React Admin
+React quản trị
    ↓
 Python API
    ↓
-Authentication
+Xác thực
    ↓
-Authorization
+Phân quyền
    ↓
-Admin Service
+Dịch vụ quản trị
    ↓
 Repository
    ↓
 MySQL
 ```
 
-Admin operations must never bypass backend authorization.
+Tác vụ quản trị không được bỏ qua cơ chế phân quyền của backend.
 
 ---
 
-# 47. Database Core Relationship
+# 47. Mối quan hệ cốt lõi của cơ sở dữ liệu
 
-The expected high-level relationship is:
+Mối quan hệ cấp cao dự kiến:
 
 ```text
 users
-  │
+  |
   ├────────────── orders
-  │                   │
+  │                   |
   │                   └──── order_items
-  │                              │
+  │                              |
   │                              └──── products
-  │
+  |
   └────────────── cart
-                       │
+                       |
                        └──── cart_items
-                                  │
+                                  |
                                   └──── products
 
 categories
-     │
+     |
      └──── products
 
 orders
-     │
+     |
      └──── payments
 ```
 
-This is a conceptual relationship only.
+Đây chỉ là mối quan hệ khái niệm.
 
-The final database structure must be defined in:
+Cấu trúc cơ sở dữ liệu cuối cùng phải được định nghĩa trong:
 
 ```text
 .claude/plans/database.md
 ```
 
-and implemented in:
+và triển khai trong:
 
 ```text
 database/
@@ -1327,13 +1312,13 @@ database/
 
 ---
 
-# 48. Role-Based Structure
+# 48. Cấu trúc theo vai trò
 
-The application contains two main user experiences.
+Ứng dụng có hai trải nghiệm người dùng chính.
 
 ```text
 CUSTOMER
-│
+|
 ├── Home
 ├── Menu
 ├── Product Detail
@@ -1346,7 +1331,7 @@ CUSTOMER
 
 ```text
 ADMIN
-│
+|
 ├── Dashboard
 ├── Products
 ├── Categories
@@ -1354,68 +1339,68 @@ ADMIN
 └── Users
 ```
 
-The exact pages must follow the approved requirements.
+Trang thực tế phải tuân theo yêu cầu đã được phê duyệt.
 
 ---
 
-# 49. Development Order
+# 49. Thứ tự phát triển
 
-Development should generally follow this order:
+Quá trình phát triển nói chung nên theo thứ tự sau:
 
 ```text
-1. Requirements
+1. Yêu cầu
        ↓
-2. Architecture
+2. Kiến trúc
        ↓
-3. Authentication / Authorization design
+3. Thiết kế xác thực / phân quyền
        ↓
-4. Database design
+4. Thiết kế cơ sở dữ liệu
        ↓
-5. Database schema
+5. Schema cơ sở dữ liệu
        ↓
-6. Backend foundation
+6. Nền tảng backend
        ↓
-7. API contract
+7. Hợp đồng API
        ↓
-8. Backend APIs
+8. API backend
        ↓
-9. Frontend foundation
+9. Nền tảng frontend
        ↓
-10. Frontend pages/components
+10. Trang và component frontend
        ↓
-11. Authentication integration
+11. Tích hợp xác thực
        ↓
-12. Product flow
+12. Luồng sản phẩm
        ↓
-13. Cart flow
+13. Luồng giỏ hàng
        ↓
-14. Checkout
+14. Luồng thanh toán
        ↓
-15. Order flow
+15. Luồng đặt hàng
        ↓
-16. Admin
+16. Phần quản trị
        ↓
-17. Testing
+17. Kiểm thử
        ↓
-18. Deployment
+18. Triển khai
 ```
 
-This order may change when the approved architecture requires a different sequence.
+Thứ tự này có thể thay đổi khi kiến trúc đã được phê duyệt yêu cầu trình tự khác.
 
 ---
 
-# 50. Change Management
+# 50. Quản lý thay đổi
 
-When adding a new feature, identify which layers are affected.
+Khi thêm một tính năng mới, hãy xác định các tầng bị ảnh hưởng.
 
-Example:
+Ví dụ:
 
 ```text
-Feature: Add coffee size
+Tính năng: Thêm kích thước cà phê
 
-Requirements
+Yêu cầu
       ↓
-Database
+Cơ sở dữ liệu
       ↓
 Backend model
       ↓
@@ -1430,77 +1415,77 @@ Frontend UI
 Tests
 ```
 
-Do not implement only the visible UI if the feature requires backend/database changes.
+Không chỉ triển khai giao diện hiển thị nếu tính năng yêu cầu thay đổi backend hoặc cơ sở dữ liệu.
 
 ---
 
-# 51. Source of Truth
+# 51. Nguồn dữ liệu duy nhất
 
-Use the following sources for their respective responsibilities:
+Sử dụng các nguồn sau cho từng trách nhiệm tương ứng:
 
 ```text
 CLAUDE.md
-→ Global AI/project rules
+→ Quy tắc chung của AI và dự án
 
 .claude/plans/
-→ Project planning and architecture
+→ Lập kế hoạch và kiến trúc dự án
 
 .claude/references/
-→ API and UI/UX references
+→ Tham chiếu API và UI/UX
 
 .claude/rules/
-→ Development constraints
+→ Ràng buộc phát triển
 
 frontend/
-→ React implementation
+→ Phần triển khai React
 
 backend/
-→ Python implementation
+→ Phần triển khai Python
 
 database/
-→ MySQL implementation
+→ Phần triển khai MySQL
 
 docs/
-→ Human-facing documentation
+→ Tài liệu dành cho con người
 ```
 
 ---
 
-# 52. Final Structure
+# 52. Cấu trúc cuối cùng
 
-The intended project structure is:
+Cấu trúc dự án dự kiến:
 
 ```text
 cafe-ai-project-config-v2/
-│
+|
 ├── .claude/
 │   ├── commands/
 │   │   └── README.md
-│   │
+│   |
 │   ├── hooks/
 │   │   └── README.md
-│   │
+│   |
 │   ├── plans/
 │   │   ├── architecture.md
 │   │   ├── authentication.md
 │   │   ├── database.md
 │   │   ├── requirements.md
 │   │   └── README.md
-│   │
+│   |
 │   ├── references/
 │   │   ├── api-contract.md
 │   │   ├── ui-ux.md
 │   │   └── README.md
-│   │
+│   |
 │   ├── rules/
 │   │   ├── authorization.md
 │   │   ├── database.md
 │   │   ├── testing.md
 │   │   └── README.md
-│   │
+│   |
 │   └── skills/
 │       └── README.md
-│
+|
 ├── frontend/
 │   ├── src/
 │   │   ├── assets/
@@ -1513,10 +1498,10 @@ cafe-ai-project-config-v2/
 │   │   ├── types/
 │   │   ├── utils/
 │   │   └── router/
-│   │
+│   |
 │   ├── public/
 │   └── package.json
-│
+|
 ├── backend/
 │   ├── app/
 │   │   ├── routes/
@@ -1529,18 +1514,18 @@ cafe-ai-project-config-v2/
 │   │   ├── auth/
 │   │   ├── database/
 │   │   └── config/
-│   │
+│   |
 │   ├── tests/
 │   └── requirements.txt
-│
+|
 ├── database/
 │   ├── migrations/
 │   ├── seeds/
 │   ├── schema/
 │   └── README.md
-│
+|
 ├── docs/
-│
+|
 ├── .env.example
 ├── .gitignore
 ├── CLAUDE.md
@@ -1550,43 +1535,43 @@ cafe-ai-project-config-v2/
 
 ---
 
-# 53. Important Rules
+# 53. Quy tắc quan trọng
 
-1. React must never connect directly to MySQL.
-2. Python Backend is the API and business-logic layer.
-3. MySQL is the persistent-data source of truth.
-4. Authentication and authorization are different responsibilities.
-5. Backend authorization is authoritative.
-6. Customer and Admin permissions must be separated.
-7. Browser-provided prices must not be trusted.
-8. Historical order prices must be preserved.
-9. Secrets must never be committed.
-10. Database changes must be documented.
-11. API changes must update the API contract.
-12. Architecture changes must update architecture documentation.
-13. Do not create fake functionality.
-14. Do not rewrite unrelated code.
-15. Do not introduce unnecessary dependencies.
-16. Do not invent business requirements.
-17. Do not perform destructive production operations without explicit authorization.
-18. Keep documentation and implementation synchronized.
+1. React không được kết nối trực tiếp với MySQL.
+2. Python Backend là lớp API và xử lý logic nghiệp vụ.
+3. MySQL là nguồn dữ liệu duy nhất có tính lưu trữ lâu dài.
+4. Xác thực và phân quyền là hai trách nhiệm khác nhau.
+5. Phân quyền backend là cơ chế có thẩm quyền.
+6. Quyền của Customer và Admin phải được tách biệt.
+7. Không được tin tưởng giá tiền do trình duyệt gửi lên.
+8. Giá tại thời điểm đặt hàng phải được lưu lại.
+9. Bí mật không được commit.
+10. Thay đổi cơ sở dữ liệu phải được tài liệu hóa.
+11. Thay đổi API phải cập nhật API contract.
+12. Thay đổi kiến trúc phải cập nhật tài liệu kiến trúc.
+13. Không tạo chức năng giả.
+14. Không viết lại code không liên quan.
+15. Không thêm dependency không cần thiết.
+16. Không tự bịa ra yêu cầu nghiệp vụ.
+17. Không thực hiện thao tác phá hủy production nếu chưa có phê duyệt rõ ràng.
+18. Giữ tài liệu và phần triển khai luôn đồng bộ.
 
 ---
 
-# 54. Definition of a Correct Project Structure
+# 54. Định nghĩa cấu trúc dự án đúng
 
-The project structure is considered correct when:
+Dự án được xem là có cấu trúc đúng khi:
 
 ```text
-AI configuration
+Cấu hình AI
         ↓
 .claude/
 
-Project rules
+Quy tắc dự án
         ↓
 CLAUDE.md
 
-Project architecture
+Kiến trúc dự án
         ↓
 PROJECT-STRUCTURE.md
 
@@ -1598,25 +1583,25 @@ Backend
         ↓
 Python
 
-Database
+Cơ sở dữ liệu
         ↓
 MySQL
 
-Documentation
+Tài liệu
         ↓
 docs/
 ```
 
-The project must maintain a clear separation between:
+Dự án phải duy trì sự tách biệt rõ ràng giữa:
 
 ```text
-Planning
-Implementation
-Documentation
-Configuration
-Database
+Lập kế hoạch
+Triển khai
+Tài liệu
+Cấu hình
+Cơ sở dữ liệu
 Frontend
 Backend
 ```
 
-The structure may evolve as the project grows, but major architectural changes must be documented before implementation.
+Cấu trúc có thể phát triển khi dự án lớn dần, nhưng mọi thay đổi kiến trúc quan trọng phải được tài liệu hóa trước khi triển khai.
